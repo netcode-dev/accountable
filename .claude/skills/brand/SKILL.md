@@ -21,10 +21,11 @@ The color scheme for this product:
 - **Tertiary**: Coral `#F78C6B`, Midnight text
 - **Information**: Cerulean `#118AB2`, white text
 - **Highlight or alert**: Raspberry `#EF476F`, white text
+- **Additional**: Violet `#7B5EA7`, white text
 - **Ink on light backgrounds**: Midnight `#073B4C`
 - **Ink on dark backgrounds**: Sea Mist `#CDD8DB`
 
-Use Sea Green, Marigold and Coral when three things sit side by side, such as pipeline stages or chart series. Add Cerulean fourth and Raspberry fifth.
+Use Sea Green, Marigold and Coral when three things sit side by side, such as pipeline stages or chart series. Add Cerulean fourth and Violet fifth. Keep Raspberry for highlights and alerts.
 
 ## Surfaces
 
