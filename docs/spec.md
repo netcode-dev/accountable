@@ -109,10 +109,12 @@ backend/
     routes/             organizations, contacts, deals, activities, dashboard
     services/           deal rules, deletes, dashboard figures
     seed.py             sample data
+  migrations/           Alembic revisions
   tests/
 frontend/
   src/
-    api/                typed client and query hooks
+    api/                generated types, typed client and query hooks
+    lib/                formats, stages and other shared logic
     components/         table, dialogs, forms, timeline, layout
     pages/              one per route
     theme.css           brand tokens
@@ -135,6 +137,8 @@ data/accountable.db     created on first start, ignored by git
 | Icons | Lucide |
 | Fonts, bundled for offline use | Fontsource |
 | Start both servers | concurrently |
+| Database migrations | Alembic |
+| API types for the frontend | openapi-typescript |
 
 ### 3.3 Data model
 
@@ -152,6 +156,7 @@ All tables have an integer `id` and `created_at`. Dates and times are the comput
 - `position` is the card's order within its stage, counting from 0.
 - Unlinking and deleting linked records is done in `services/`, in one transaction.
 - The database path comes from `ACCOUNTABLE_DB`, defaulting to `data/accountable.db`.
+- Schema changes are Alembic migrations, applied at startup, so existing data is kept.
 
 ### 3.4 API
 
@@ -168,6 +173,7 @@ All tables have an integer `id` and `created_at`. Dates and times are the comput
 | `PATCH`, `DELETE /api/activities/{id}` | edit, mark done, delete |
 | `GET /api/dashboard` | all dashboard figures |
 
+- The frontend's API types are generated from FastAPI's OpenAPI schema and committed.
 - Detail responses include the linked records, which also provide the counts for delete confirmations.
 - A missing record returns 404 and invalid input returns 422. The frontend shows the message by the field or in a notice.
 - Changing a deal's stage with no probability applies the usual one. The deal form updates the probability field when the stage changes, so the user can adjust it before saving.
@@ -224,6 +230,7 @@ Stage colors, used on the board, tables and funnel:
 | Sea Green | Marigold | Coral `#F78C6B` | Cerulean | Violet `#7B5EA7`, white text | grey `#8A9BA2` |
 
 - Instrument Sans for headings and body, Instrument Serif for the dashboard tagline, JetBrains Mono for numbers.
+- Stage order, colors and usual probabilities are defined once in the frontend, in `lib/stages.ts`.
 - Money reads as `$12,500`. Dates read as `10 Dec 2026`.
 - A late deal has a "Late" label as well as color.
 - No single-edge borders and little use of gradients.
