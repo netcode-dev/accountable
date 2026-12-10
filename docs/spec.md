@@ -68,6 +68,7 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **P2** Cards drag to any place in any column and stay there after a refresh.
 - **P3** The board shows total value and expected revenue of open deals. Each column shows its own. Figures change as soon as a card moves.
 - **P4** A deal can be added straight into a column, at that stage.
+- **P5** A split bar shows each open stage's percentage of open value, and changes as soon as a card moves.
 
 ### 2.6 Dashboard
 
@@ -77,6 +78,7 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **H4** Recent activity, including stage changes.
 - **H5** Follow-ups not yet done, split into overdue (before today) and upcoming (today or later).
 - **H6** At least one line chart, one bar chart and one pipeline visual.
+- **H7** Closing soon: the six open deals with the earliest expected close dates, so late ones come first. Deals with no close date are left out.
 
 ### 2.7 Running the app
 
@@ -174,6 +176,8 @@ All tables have an integer `id` and `created_at`. Dates and times are the comput
 
 ### 3.5 Screens
 
+The agreed layout of the dashboard and pipeline is mockup D: `docs/mockups/d-dashboard.html` and `docs/mockups/d-pipeline.html`.
+
 A fixed left sidebar links to the five sections. Adding and editing happen in a dialog over the current page.
 
 | Route | Screen |
@@ -188,12 +192,12 @@ A fixed left sidebar links to the five sections. Adding and editing happen in a 
 
 1. Four figures: open pipeline, expected revenue, revenue won this month, deals won this month.
 2. Line chart of revenue won, and bar chart of deals won, over the last 12 months including this one.
-3. Sales funnel with the value at each stage.
+3. Sales funnel (centered bars with the value at each stage) beside Closing soon, half the width each. Closing soon shows name, organization, stage, close date, value and the "Late" label.
 4. Follow-ups (overdue first, each with a "Mark done" button) beside the 10 latest activities.
 
 **Record pages** show details in a panel on the left and linked records and the timeline on the right, with a "Log activity" button.
 
-**Pipeline**: board totals at the top. Each column has its name, deal count, value, expected revenue and an add button. Cards show deal name, organization, value, probability and close date. New cards go to the top of their column. A move shows at once and is undone with a notice if saving fails. On a laptop the board scrolls sideways and long columns scroll.
+**Pipeline**: board totals and an add button in a Midnight panel at the top right, then the split bar across the full width. Each column is a white panel with its stage name in a colored pill, an add button, value in large short form (`$178k`), deal count and expected revenue. Cards show deal name, organization, value, probability and close date. New cards go to the top of their column. A move shows at once and is undone with a notice if saving fails. On a laptop the board scrolls sideways and long columns scroll.
 
 Every list has a short empty state, such as "No follow-ups due".
 
@@ -253,9 +257,9 @@ The success criteria in `docs/intent.md` are met:
 | 1 Start and see sample data | N1, 3.7 |
 | 2 Add, search, sort, edit, delete, keep | T1, T4, N3, N4 |
 | 3 Status filter and linked records | T3, R1 to R3 |
-| 4 Pipeline | D1, D4, P1 to P4 |
+| 4 Pipeline | D1, D4, P1 to P5 |
 | 5 Activities and follow-ups | D5, R4, H5 |
-| 6 Dashboard figures | H1 to H5, D6 |
+| 6 Dashboard figures | H1 to H5, H7, D6 |
 | 7 Look | H6, 3.6 |
 | 8 Browser walkthrough with screenshots, then owner approval | done by the building agent, then the owner |
 
