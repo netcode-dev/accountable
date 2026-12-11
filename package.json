@@ -1,0 +1,29 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "postinstall": "uv sync",
+    "dev": "concurrently -k -n api,web \"npm run dev:api\" \"npm run dev -w frontend\"",
+    "dev:api": "uv run --no-sync --directory backend python -m app",
+    "seed": "uv run --no-sync --directory backend python -m app.seed",
+    "types": "node scripts/types.js",
+    "test": "npm run test:types && npm run test:api && npm run test:web && npm run test:e2e",
+    "test:types": "node scripts/types.js --check && npm run typecheck -w frontend",
+    "test:api": "uv run --no-sync pytest",
+    "test:web": "npm test -w frontend",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "concurrently": "^10.1.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "~5.9"
+  }
+}

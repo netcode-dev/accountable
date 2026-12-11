@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-page: #f0f4f5;
+  --color-midnight: #073b4c;
+  --color-mist: #cdd8db;
+  --color-slate: #4b6a76;
+  --color-sea: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+  --color-violet: #7b5ea7;
+  --color-lost: #8a9ba2;
+  --color-sea-ink: #04795a;
+  --color-amber-ink: #8a5a00;
+  --color-late: #fde5eb;
+
+  --font-sans: "Instrument Sans Variable", sans-serif;
+  --font-serif: "Instrument Serif", serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-midnight font-sans text-sm antialiased;
+  }
+
+  h1 {
+    @apply text-[27px] font-bold tracking-tight;
+  }
+
+  h2 {
+    @apply text-[15px] font-bold;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cerulean);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-2xl bg-white px-5 py-4;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 font-semibold whitespace-nowrap disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-sea text-midnight hover:brightness-95;
+  }
+
+  .btn-secondary {
+    @apply bg-marigold text-midnight hover:brightness-95;
+  }
+
+  .btn-danger {
+    @apply bg-raspberry font-bold text-white hover:brightness-95;
+  }
+
+  .btn-quiet {
+    @apply bg-page text-midnight hover:bg-mist;
+  }
+
+  .btn-small {
+    @apply px-2.5 py-1.5 text-xs;
+  }
+
+  .input {
+    @apply bg-page w-full rounded-lg px-3 py-2 placeholder:text-slate;
+  }
+
+  .badge {
+    @apply inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap;
+  }
+
+  .num {
+    @apply font-mono;
+  }
+
+  .hint {
+    @apply text-slate text-[12.5px];
+  }
+
+  .link {
+    @apply font-semibold hover:underline;
+  }
+}

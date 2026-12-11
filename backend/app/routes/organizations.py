@@ -1,0 +1,53 @@
+from fastapi import APIRouter
+from sqlalchemy import func, insert, update
+
+from .. import schemas
+from ..db import contacts, deals, organizations
+from ..queries import contact_query, deal_query, organization_query, rows
+from ..services.deletes import delete_organization
+from .common import Conn, get_row
+
+router = APIRouter(prefix="/organizations", tags=["organizations"])
+
+
+def one(conn, organization_id: int) -> dict:
+    return dict(get_row(conn, organizations, organization_id)._mapping)
+
+
+@router.get("", response_model=list[schemas.Organization])
+def list_organizations(conn: Conn):
+    return rows(conn, organization_query().order_by(func.lower(organizations.c.name)))
+
+
+@router.post("", response_model=schemas.Organization, status_code=201)
+def create_organization(body: schemas.OrganizationCreate, conn: Conn):
+    result = conn.execute(insert(organizations).values(**body.model_dump()))
+    return one(conn, result.inserted_primary_key[0])
+
+
+@router.get("/{organization_id}", response_model=schemas.OrganizationDetail)
+def get_organization(organization_id: int, conn: Conn):
+    return {
+        **one(conn, organization_id),
+        "contacts": rows(conn, contact_query()
+            .where(contacts.c.organization_id == organization_id)
+            .order_by(func.lower(contacts.c.name))),
+        "deals": rows(conn, deal_query()
+            .where(deals.c.organization_id == organization_id)
+            .order_by(deals.c.id.desc())),
+    }
+
+
+@router.patch("/{organization_id}", response_model=schemas.Organization)
+def update_organization(organization_id: int, body: schemas.OrganizationUpdate, conn: Conn):
+    get_row(conn, organizations, organization_id)
+    changes = body.model_dump(exclude_unset=True)
+    if changes:
+        conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**changes))
+    return one(conn, organization_id)
+
+
+@router.delete("/{organization_id}", status_code=204)
+def remove_organization(organization_id: int, conn: Conn):
+    get_row(conn, organizations, organization_id)
+    delete_organization(conn, organization_id)
