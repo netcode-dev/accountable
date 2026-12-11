@@ -16,6 +16,17 @@ Data is kept in `data/accountable.db`. Schema changes are new Alembic revisions:
 
 ## Notes
 
-- Dropdowns are the browser's own; Radix UI is used for dialogs.
 - With 500 deals the board is usable but dragging is less smooth.
 - Mac and Linux are untested.
+
+## Review findings
+
+From the review of this branch against `docs/Review.md`.
+
+| Level | Finding | Status |
+| --- | --- | --- |
+| Important | The API accepts any `Host` header, so a malicious website could read the data through DNS rebinding | Fixed |
+| Nit | The contact and deal dialogs are blank if their dropdown lists fail to load | Fixed |
+| Nit | Clearing a Won or Lost deal's close date saves without error, but the old date stays | Fixed |
+| Nit | A huge record ID returns a 500, not a 404 | Fixed |
+| Nit | Dropdowns are the browser's own, but the spec says Radix UI | Fixed |

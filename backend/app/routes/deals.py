@@ -7,7 +7,7 @@ from ..db import activities, contacts, deals, organizations
 from ..queries import activity_query, deal_query, newest_first, rows
 from ..services import deal_rules
 from ..services.deletes import delete_deal
-from .common import Conn, check_link, get_row
+from .common import Conn, check_link, get_row, invalid
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -48,6 +48,10 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn):
     current = get_row(conn, deals, deal_id)
     changes = body.model_dump(exclude_unset=True)
     check_links(conn, changes)
+    # A deal that stays closed keeps a close date
+    stays_closed = current.stage in deal_rules.CLOSED_STAGES and changes.get("stage", current.stage) == current.stage
+    if stays_closed and "actual_close_date" in changes and changes["actual_close_date"] is None:
+        raise invalid("actual_close_date", "Enter the close date")
     deal_rules.change_deal(conn, current, changes, datetime.now())
     return one(conn, deal_id)
 

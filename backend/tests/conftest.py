@@ -19,7 +19,7 @@ def client():
     engine = make_engine(database_path())
     upgrade(engine)
     engine.dispose()
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://localhost") as client:
         yield client
 
 

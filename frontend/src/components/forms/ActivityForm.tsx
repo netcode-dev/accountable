@@ -5,6 +5,7 @@ import { nowLocal } from "../../lib/format";
 import { ACTIVITY_TYPES } from "../../lib/labels";
 import Modal from "../Modal";
 import { Field, FormShell, useSubmit } from "./fields";
+import SelectInput from "./SelectInput";
 
 export type ActivityParent = { contact_id: number } | { deal_id: number };
 
@@ -41,11 +42,12 @@ export default function ActivityForm({ activity, parent, onClose }: {
     <Modal title={activity ? "Edit activity" : "Log activity"} onClose={onClose}>
       <FormShell onSubmit={submit} onCancel={onClose} busy={busy} error={errors.root?.message}>
         <Field label="Type" error={errors.type?.message}>
-          <select className="input" {...form.register("type")}>
-            {(["note", "call", "email"] as const).map((type) => (
-              <option key={type} value={type}>{ACTIVITY_TYPES[type]}</option>
-            ))}
-          </select>
+          <SelectInput
+            control={form.control}
+            name="type"
+            label="Type"
+            options={(["note", "call", "email"] as const).map((type) => [type, ACTIVITY_TYPES[type]])}
+          />
         </Field>
         <Field label="When" error={errors.occurred_at?.message}>
           <input

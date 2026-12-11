@@ -1,4 +1,4 @@
-import { create, dollars, expect, save, test } from "./fixtures";
+import { choose, create, dollars, expect, save, test } from "./fixtures";
 
 test("figures reflect a deal marked won, and match the board", async ({ page, request }) => {
   await create(request, "deals", { name: "Winner", value_cents: 50_000_00, stage: "negotiation" });
@@ -23,7 +23,7 @@ test("figures reflect a deal marked won, and match the board", async ({ page, re
 
   await page.getByRole("link", { name: "Deals" }).click();
   await page.getByRole("button", { name: "Edit Winner" }).click();
-  await page.getByRole("combobox", { name: "Stage" }).selectOption("won");
+  await choose(page, "Stage", "Won");
   await save(page);
   await page.getByRole("link", { name: "Dashboard" }).click();
 

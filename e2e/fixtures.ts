@@ -34,6 +34,11 @@ export async function create(request: APIRequestContext, resource: string, data:
 
 export const row = (page: Page, name: string) => page.getByRole("row").filter({ hasText: name });
 
+export async function choose(page: Page, label: string, option: string) {
+  await page.getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+
 export async function save(page: Page) {
   await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();

@@ -77,6 +77,11 @@ activities = _table(
 )
 
 
+def is_id(value: int) -> bool:
+    # Larger numbers overflow SQLite
+    return 0 < value < 2**63
+
+
 def database_path() -> Path:
     # Relative paths start at the repo root
     return ROOT / os.environ.get("ACCOUNTABLE_DB", "data/accountable.db")

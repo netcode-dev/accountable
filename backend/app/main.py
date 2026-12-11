@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 from .db import database_path, make_engine, upgrade
 from .routes import activities, contacts, dashboard, deals, organizations
@@ -22,6 +23,8 @@ def create_app(path: Path | None = None) -> FastAPI:
         app.state.engine.dispose()
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
+    # Refuses other host names, so a website cannot reach the data by rebinding its domain
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     api = APIRouter(prefix="/api")
 
     @api.get("/health")

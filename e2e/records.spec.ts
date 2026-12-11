@@ -1,4 +1,4 @@
-import { confirmDelete, create, day, expect, row, save, test } from "./fixtures";
+import { choose, confirmDelete, create, day, expect, row, save, test } from "./fixtures";
 
 const firstName = (page: import("@playwright/test").Page) => page.getByRole("row").nth(1).getByRole("cell").first();
 
@@ -34,7 +34,7 @@ test("contacts can be added, found, filtered, sorted, edited and deleted", async
   await page.goto("/contacts");
   await page.getByRole("button", { name: "Add contact" }).click();
   await page.getByRole("textbox", { name: "Name" }).fill("Aaa Test Person");
-  await page.getByRole("combobox", { name: "Organization" }).selectOption({ label: "Alder Foods" });
+  await choose(page, "Organization", "Alder Foods");
   await save(page);
 
   await page.getByRole("button", { name: "Name", exact: true }).click();
@@ -47,8 +47,8 @@ test("contacts can be added, found, filtered, sorted, edited and deleted", async
 
   await page.getByRole("searchbox").fill("aaa test");
   await page.getByRole("button", { name: "Edit Aaa Test Person" }).click();
-  await expect(page.getByRole("combobox", { name: "Organization" })).not.toHaveValue("");
-  await page.getByRole("combobox", { name: "Status" }).selectOption("qualified");
+  await expect(page.getByRole("combobox", { name: "Organization" })).toHaveText("Alder Foods");
+  await choose(page, "Status", "Qualified");
   await save(page);
   await expect(row(page, "Aaa Test Person")).toHaveCount(0);
   await filter.getByRole("button", { name: "Qualified" }).click();
@@ -79,7 +79,7 @@ test("deals can be added, found, sorted, edited and deleted, and late ones stand
 
   await page.getByRole("button", { name: "Edit Aaa Test Deal" }).click();
   await page.getByLabel("Expected close date").fill(day(30));
-  await page.getByRole("combobox", { name: "Stage" }).selectOption("qualified");
+  await choose(page, "Stage", "Qualified");
   await expect(page.getByRole("spinbutton", { name: "Probability (%)" })).toHaveValue("25");
   await save(page);
   await page.reload();

@@ -78,7 +78,7 @@ class DealUpdate(Input):
 
 class DealMove(Input):
     stage: Stage
-    position: Annotated[int, Field(ge=0)]
+    position: Annotated[int, Field(ge=0, le=10**9)]
 
 
 class ActivityCreate(Input):

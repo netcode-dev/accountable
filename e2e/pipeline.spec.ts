@@ -66,7 +66,7 @@ test("a card stays where it is dropped, in its own column or an empty one", asyn
 test("a deal added in a column starts at that stage", async ({ page }) => {
   await page.goto("/pipeline");
   await page.getByRole("button", { name: "Add deal to Proposal" }).click();
-  await expect(page.getByRole("combobox", { name: "Stage" })).toHaveValue("proposal");
+  await expect(page.getByRole("combobox", { name: "Stage" })).toHaveText("Proposal");
   await page.getByRole("textbox", { name: "Name" }).fill("Column Deal");
   await save(page);
   await expect(card(column(page, "Proposal"), "Column Deal")).toContainText("50%");

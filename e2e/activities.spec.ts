@@ -1,4 +1,4 @@
-import { confirmDelete, create, day, expect, save, test } from "./fixtures";
+import { choose, confirmDelete, create, day, expect, save, test } from "./fixtures";
 
 for (const parent of ["contact", "deal"] as const) {
   test(`a follow-up on a ${parent} can be logged, edited, completed and deleted`, async ({ page, request }) => {
@@ -8,7 +8,7 @@ for (const parent of ["contact", "deal"] as const) {
     const timeline = page.getByRole("region", { name: "Timeline" });
 
     await page.getByRole("button", { name: "Log activity" }).click();
-    await page.getByRole("combobox", { name: "Type" }).selectOption("call");
+    await choose(page, "Type", "Call");
     await page.getByRole("textbox", { name: "Description" }).fill(description);
     await page.getByLabel("Follow-up date").fill(day(-1));
     await save(page);
@@ -43,7 +43,7 @@ test("a stage change appears in the deal and contact timelines", async ({ page, 
   const deal = await create(request, "deals", { name: "Stage Deal", contact_id: contact.id, stage: "proposal" });
   await page.goto("/deals");
   await page.getByRole("button", { name: "Edit Stage Deal" }).click();
-  await page.getByRole("combobox", { name: "Stage" }).selectOption("negotiation");
+  await choose(page, "Stage", "Negotiation");
   await save(page);
 
   await page.goto(`/deals/${deal.id}`);

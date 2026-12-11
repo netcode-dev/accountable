@@ -13,3 +13,8 @@ vi.stubGlobal(
 );
 
 afterEach(cleanup);
+
+// Radix dropdowns use pointer and scroll methods jsdom lacks
+Element.prototype.hasPointerCapture = () => false;
+Element.prototype.releasePointerCapture = () => {};
+Element.prototype.scrollIntoView = () => {};

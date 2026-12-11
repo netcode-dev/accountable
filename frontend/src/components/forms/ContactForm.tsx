@@ -3,7 +3,9 @@ import { useOrganizations, useSave } from "../../api/hooks";
 import type { Contact, Organization, Status } from "../../api/types";
 import { STATUSES } from "../../lib/labels";
 import Modal from "../Modal";
+import QueryState from "../QueryState";
 import { Field, FormShell, nameRules, optionalId, useSubmit } from "./fields";
+import SelectInput from "./SelectInput";
 
 interface Props {
   contact?: Contact;
@@ -15,7 +17,9 @@ export default function ContactForm({ contact, onClose }: Props) {
   return (
     <Modal title={contact ? "Edit contact" : "Add contact"} onClose={onClose}>
       {/* Selects need their options before they can show a value */}
-      {organizations.data && <Fields contact={contact} onClose={onClose} organizations={organizations.data} />}
+      <QueryState query={organizations}>
+        {(data) => <Fields contact={contact} onClose={onClose} organizations={data} />}
+      </QueryState>
     </Modal>
   );
 }
@@ -54,19 +58,15 @@ function Fields({ contact, onClose, organizations }: Props & { organizations: Or
         <input className="input" {...form.register("job_title")} />
       </Field>
       <Field label="Status" error={errors.status?.message}>
-        <select className="input" {...form.register("status")}>
-          {Object.entries(STATUSES).map(([value, label]) => (
-            <option key={value} value={value}>{label}</option>
-          ))}
-        </select>
+        <SelectInput control={form.control} name="status" label="Status" options={Object.entries(STATUSES)} />
       </Field>
       <Field label="Organization" error={errors.organization_id?.message} wide>
-        <select className="input" {...form.register("organization_id")}>
-          <option value="">No organization</option>
-          {organizations.map((o) => (
-            <option key={o.id} value={o.id}>{o.name}</option>
-          ))}
-        </select>
+        <SelectInput
+          control={form.control}
+          name="organization_id"
+          label="Organization"
+          options={[["", "No organization"], ...organizations.map((o): [number, string] => [o.id, o.name])]}
+        />
       </Field>
     </FormShell>
   );

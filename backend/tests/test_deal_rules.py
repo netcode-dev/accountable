@@ -76,3 +76,9 @@ def test_stage_entries_cannot_be_edited_or_deleted(api):
     entry = api.get(f"deals/{deal['id']}")["activities"][0]
     api.patch(f"activities/{entry['id']}", expect=422, description="No")
     api.delete(f"activities/{entry['id']}", expect=422)
+
+
+def test_a_closed_deal_keeps_a_close_date(api, today):
+    deal = api.deal(stage="won")
+    api.patch(f"deals/{deal['id']}", expect=422, actual_close_date=None)
+    assert api.get(f"deals/{deal['id']}")["actual_close_date"] == str(today)

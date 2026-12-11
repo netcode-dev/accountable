@@ -44,12 +44,12 @@ def test_sample_data_is_realistic_on_any_day(today):
 
 
 def names():
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://localhost") as client:
         return [o["name"] for o in client.get("/api/organizations").json()]
 
 
 def test_a_new_database_is_filled_and_restarts_keep_changes():
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://localhost") as client:
         listed = client.get("/api/organizations").json()
         assert len(listed) == 15
         for organization in listed:
@@ -59,7 +59,7 @@ def test_a_new_database_is_filled_and_restarts_keep_changes():
 
 
 def test_an_emptied_database_stays_empty_and_reset_restores():
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://localhost") as client:
         for organization in client.get("/api/organizations").json():
             client.delete(f"/api/organizations/{organization['id']}")
     assert names() == []

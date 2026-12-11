@@ -99,3 +99,19 @@ def test_unknown_activity_and_move(api):
     api.patch("activities/99", expect=404, done=True)
     api.delete("activities/99", expect=404)
     api.post("deals/99/move", expect=404, stage="won", position=0)
+
+
+def test_other_host_names_are_refused(client):
+    assert client.get("/api/contacts", headers={"Host": "evil.example"}).status_code == 400
+    assert client.get("/api/contacts", headers={"Host": "127.0.0.1:8000"}).status_code == 200
+
+
+def test_huge_ids_are_missing_records(api):
+    huge = 2**64
+    for resource in ("organizations", "contacts", "deals"):
+        api.get(f"{resource}/{huge}", expect=404)
+        api.delete(f"{resource}/{huge}", expect=404)
+    api.patch(f"deals/{huge}", expect=404, name="x")
+    api.post(f"deals/{huge}/move", expect=404, stage="won", position=0)
+    api.delete(f"activities/{huge}", expect=404)
+    api.post("contacts", expect=422, name="Ann", organization_id=huge)

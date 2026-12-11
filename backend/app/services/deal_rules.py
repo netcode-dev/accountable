@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from sqlalchemy import Connection, insert, select, update
 
-from ..db import activities, deals
+from ..db import activities, deals, is_id
 
 USUAL_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
 STAGES = list(USUAL_PROBABILITY)
@@ -38,7 +38,8 @@ def changed_deal_values(current, changes: dict, today: date) -> dict:
 
 def lock(conn: Connection, deal_id: int) -> None:
     # A no-op write takes SQLite's write lock before positions are read
-    conn.execute(update(deals).where(deals.c.id == deal_id).values(position=deals.c.position))
+    if is_id(deal_id):
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(position=deals.c.position))
 
 
 def renumber(conn: Connection, ids: list[int]) -> None:

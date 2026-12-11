@@ -4,7 +4,9 @@ import type { Contact, Deal, Organization, Stage } from "../../api/types";
 import { todayISO } from "../../lib/format";
 import { isClosed, stageInfo, STAGES } from "../../lib/stages";
 import Modal from "../Modal";
+import QueryState from "../QueryState";
 import { Field, FormShell, nameRules, optionalId, useSubmit } from "./fields";
+import SelectInput from "./SelectInput";
 
 interface Props {
   deal?: Deal;
@@ -17,9 +19,13 @@ export default function DealForm(props: Props) {
   const contacts = useContacts();
   return (
     <Modal title={props.deal ? "Edit deal" : "Add deal"} onClose={props.onClose}>
-      {organizations.data && contacts.data && (
-        <Fields {...props} organizations={organizations.data} contacts={contacts.data} />
-      )}
+      <QueryState query={organizations}>
+        {(organizationList) => (
+          <QueryState query={contacts}>
+            {(contactList) => <Fields {...props} organizations={organizationList} contacts={contactList} />}
+          </QueryState>
+        )}
+      </QueryState>
     </Modal>
   );
 }
@@ -72,29 +78,32 @@ function Fields({ deal, stage: startStage = "new", onClose, organizations, conta
         <input className="input" {...form.register("name", nameRules)} />
       </Field>
       <Field label="Organization" error={errors.organization_id?.message}>
-        <select className="input" {...form.register("organization_id")}>
-          <option value="">No organization</option>
-          {organizations.map((o) => (
-            <option key={o.id} value={o.id}>{o.name}</option>
-          ))}
-        </select>
+        <SelectInput
+          control={form.control}
+          name="organization_id"
+          label="Organization"
+          options={[["", "No organization"], ...organizations.map((o): [number, string] => [o.id, o.name])]}
+        />
       </Field>
       <Field label="Main contact" error={errors.contact_id?.message}>
-        <select className="input" {...form.register("contact_id")}>
-          <option value="">No main contact</option>
-          {contacts.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.organization_name ? `${c.name} (${c.organization_name})` : c.name}
-            </option>
-          ))}
-        </select>
+        <SelectInput
+          control={form.control}
+          name="contact_id"
+          label="Main contact"
+          options={[
+            ["", "No main contact"],
+            ...contacts.map((c): [number, string] => [c.id, c.organization_name ? `${c.name} (${c.organization_name})` : c.name]),
+          ]}
+        />
       </Field>
       <Field label="Stage" error={errors.stage?.message}>
-        <select className="input" {...form.register("stage", { onChange: (e) => onStageChange(e.target.value) })}>
-          {STAGES.map((s) => (
-            <option key={s.key} value={s.key}>{s.label}</option>
-          ))}
-        </select>
+        <SelectInput
+          control={form.control}
+          name="stage"
+          label="Stage"
+          options={STAGES.map((s) => [s.key, s.label])}
+          onChange={(next) => onStageChange(next as Stage)}
+        />
       </Field>
       <Field label="Value (US$)" error={errors.value?.message}>
         <input
@@ -125,7 +134,13 @@ function Fields({ deal, stage: startStage = "new", onClose, organizations, conta
       </Field>
       {closed && (
         <Field label="Actual close date" error={errors.actual_close_date?.message}>
-          <input className="input" type="date" {...form.register("actual_close_date")} />
+          <input
+            className="input"
+            type="date"
+            {...form.register("actual_close_date", {
+              validate: (v) => !isClosed(form.getValues("stage")) || !!v || "Enter the close date",
+            })}
+          />
         </Field>
       )}
     </FormShell>
