@@ -15,7 +15,10 @@ export const CardBody = memo(function CardBody({ deal }: { deal: Deal }) {
   return (
     <div className={`rounded-[11px] p-[11px] ${late ? "bg-late" : "bg-page"}`}>
       {/* A button, so that finishing a drag never follows a link */}
-      <button className="block text-left text-[13px] font-semibold hover:underline" onClick={() => navigate(`/deals/${deal.id}`)}>
+      <button
+        className="block text-left text-[13px] font-semibold hover:underline"
+        onClick={() => navigate(`/deals/${deal.id}`)}
+      >
         {deal.name}
       </button>
       <p className="hint mb-2 min-h-[1lh] text-xs">{deal.organization_name}</p>
@@ -32,7 +35,15 @@ export const CardBody = memo(function CardBody({ deal }: { deal: Deal }) {
 });
 
 export default function Card({ deal }: { deal: Deal }) {
-  const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+  const {
+    setNodeRef,
+    setActivatorNodeRef,
+    attributes,
+    listeners,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: deal.id,
     // It stays a list item, which holds its own button
     attributes: { role: "listitem" },

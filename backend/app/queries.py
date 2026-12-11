@@ -38,7 +38,8 @@ def activity_query() -> Select:
         .outerjoin(deals, activities.c.deal_id == deals.c.id)
         .outerjoin(
             organizations,
-            organizations.c.id == func.coalesce(deals.c.organization_id, contacts.c.organization_id),
+            organizations.c.id
+            == func.coalesce(deals.c.organization_id, contacts.c.organization_id),
         )
     )
 

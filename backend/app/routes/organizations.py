@@ -21,20 +21,28 @@ def list_organizations(conn: Conn):
 
 @router.post("", response_model=schemas.Organization, status_code=201)
 def create_organization(body: schemas.OrganizationCreate, conn: Conn):
-    result = conn.execute(insert(organizations).values(**body.model_dump()))
-    return one(conn, result.inserted_primary_key[0])
+    new_id = conn.execute(
+        insert(organizations).values(**body.model_dump()).returning(organizations.c.id)
+    ).scalar_one()
+    return one(conn, new_id)
 
 
 @router.get("/{organization_id}", response_model=schemas.OrganizationDetail)
 def get_organization(organization_id: int, conn: Conn):
     return {
         **one(conn, organization_id),
-        "contacts": rows(conn, contact_query()
+        "contacts": rows(
+            conn,
+            contact_query()
             .where(contacts.c.organization_id == organization_id)
-            .order_by(func.lower(contacts.c.name))),
-        "deals": rows(conn, deal_query()
+            .order_by(func.lower(contacts.c.name)),
+        ),
+        "deals": rows(
+            conn,
+            deal_query()
             .where(deals.c.organization_id == organization_id)
-            .order_by(deals.c.id.desc())),
+            .order_by(deals.c.id.desc()),
+        ),
     }
 
 
@@ -43,7 +51,9 @@ def update_organization(organization_id: int, body: schemas.OrganizationUpdate, 
     get_row(conn, organizations, organization_id)
     changes = body.model_dump(exclude_unset=True)
     if changes:
-        conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**changes))
+        conn.execute(
+            update(organizations).where(organizations.c.id == organization_id).values(**changes)
+        )
     return one(conn, organization_id)
 
 

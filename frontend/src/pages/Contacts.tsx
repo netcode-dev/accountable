@@ -15,9 +15,17 @@ const columns = [
   column.accessor("name", {
     header: "Name",
     sortingFn: "text",
-    cell: (c) => <Link className="link" to={`/contacts/${c.row.original.id}`}>{c.getValue()}</Link>,
+    cell: (c) => (
+      <Link className="link" to={`/contacts/${c.row.original.id}`}>
+        {c.getValue()}
+      </Link>
+    ),
   }),
-  column.accessor((c) => c.organization_name ?? "", { id: "organization", header: "Organization", sortingFn: "text" }),
+  column.accessor((c) => c.organization_name ?? "", {
+    id: "organization",
+    header: "Organization",
+    sortingFn: "text",
+  }),
   column.accessor("job_title", { header: "Job title", sortingFn: "text" }),
   column.accessor("email", { header: "Email", sortingFn: "text" }),
   column.accessor("phone", { header: "Phone" }),
@@ -28,7 +36,10 @@ const columns = [
   }),
 ];
 
-const FILTERS: [Status | "all", string][] = [["all", "All"], ...(Object.entries(STATUSES) as [Status, string][])];
+const FILTERS: [Status | "all", string][] = [
+  ["all", "All"],
+  ...(Object.entries(STATUSES) as [Status, string][]),
+];
 
 export default function Contacts() {
   const query = useContacts();
@@ -39,7 +50,9 @@ export default function Contacts() {
   return (
     <>
       <PageHeader title="Contacts">
-        <button className="btn btn-primary" onClick={() => setForm({})}>Add contact</button>
+        <button className="btn btn-primary" onClick={() => setForm({})}>
+          Add contact
+        </button>
       </PageHeader>
       <QueryState query={query}>
         {(data) => (
@@ -48,7 +61,11 @@ export default function Contacts() {
             columns={columns}
             label="contacts"
             rowName={(c) => c.name}
-            emptyText={status === "all" ? "No contacts yet" : `No contacts with the status ${STATUSES[status]}`}
+            emptyText={
+              status === "all"
+                ? "No contacts yet"
+                : `No contacts with the status ${STATUSES[status]}`
+            }
             onEdit={(record) => setForm({ record })}
             onDelete={setDeleting}
             filters={
@@ -69,7 +86,13 @@ export default function Contacts() {
         )}
       </QueryState>
       {form && <ContactForm contact={form.record} onClose={() => setForm(undefined)} />}
-      {deleting && <DeleteRecord resource="contacts" record={deleting} onClose={() => setDeleting(undefined)} />}
+      {deleting && (
+        <DeleteRecord
+          resource="contacts"
+          record={deleting}
+          onClose={() => setDeleting(undefined)}
+        />
+      )}
     </>
   );
 }

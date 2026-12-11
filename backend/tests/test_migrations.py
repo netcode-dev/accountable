@@ -4,9 +4,16 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
+from app.db import (
+    ROOT,
+    database_path,
+    make_engine,
+    metadata,
+    migration_config,
+    organizations,
+    upgrade,
+)
 from sqlalchemy import insert, inspect, select
-
-from app.db import ROOT, database_path, make_engine, metadata, migration_config, organizations, upgrade
 
 
 def test_an_empty_file_upgrades_to_match_the_tables():
@@ -25,7 +32,9 @@ def test_records_survive_a_later_migration(tmp_path):
 
     # Add a revision to a copy of the migrations, then upgrade the filled database
     copy = tmp_path / "migrations"
-    shutil.copytree(ROOT / "backend" / "migrations", copy, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(
+        ROOT / "backend" / "migrations", copy, ignore=shutil.ignore_patterns("__pycache__")
+    )
     head = ScriptDirectory(str(copy)).get_current_head()
     (copy / "versions" / "9999_extra.py").write_text(
         "from alembic import op\nimport sqlalchemy as sa\n"

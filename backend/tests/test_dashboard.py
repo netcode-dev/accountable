@@ -10,7 +10,11 @@ def test_last_months_cross_the_year():
 
 def test_empty_dashboard(api):
     data = api.get("dashboard")
-    assert (data["open_deals"], data["open_value_cents"], data["expected_revenue_cents"]) == (0, 0, 0)
+    assert (data["open_deals"], data["open_value_cents"], data["expected_revenue_cents"]) == (
+        0,
+        0,
+        0,
+    )
     assert len(data["months"]) == 12 and all(m["deals"] == 0 for m in data["months"])
     assert data["closing_soon"] == [] and data["recent_activity"] == []
 
@@ -36,13 +40,21 @@ def test_open_totals_and_funnel(api):
     assert (data["open_deals"], data["open_value_cents"]) == (2, 300_00)
     assert data["expected_revenue_cents"] == 100_00 * 0.10 + 200_00 * 0.33
     funnel = {f["stage"]: f["value_cents"] for f in data["funnel"]}
-    assert funnel == {"new": 700_00, "qualified": 600_00, "proposal": 600_00, "negotiation": 400_00, "won": 400_00}
+    assert funnel == {
+        "new": 700_00,
+        "qualified": 600_00,
+        "proposal": 600_00,
+        "negotiation": 400_00,
+        "won": 400_00,
+    }
 
 
 def test_follow_ups_split_at_today_and_leave_when_done(api, today):
     contact = api.contact()
     for name, days in [("Late", -1), ("Today", 0), ("Soon", 3)]:
-        api.activity(name, contact_id=contact["id"], follow_up_date=str(today + timedelta(days=days)))
+        api.activity(
+            name, contact_id=contact["id"], follow_up_date=str(today + timedelta(days=days))
+        )
     api.activity("None", contact_id=contact["id"])
     follow_ups = api.get("dashboard")["follow_ups"]
     assert [a["description"] for a in follow_ups["overdue"]] == ["Late"]

@@ -35,7 +35,10 @@ test("choosing a stage updates the probability, and a hand edit is kept", async 
   await save();
   await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
   expect(calls.find((c) => c.method === "POST")!.body).toMatchObject({
-    stage: "proposal", probability: 60, value_cents: 125_050, actual_close_date: null,
+    stage: "proposal",
+    probability: 60,
+    value_cents: 125_050,
+    actual_close_date: null,
   });
 });
 
@@ -51,7 +54,9 @@ test("returning to the deal's own stage restores its probability", async () => {
 
 test("a closed deal needs its close date", async () => {
   const calls = mockApi({});
-  renderApp(<DealForm deal={deal({ stage: "won", actual_close_date: "2026-01-15" })} onClose={() => {}} />);
+  renderApp(
+    <DealForm deal={deal({ stage: "won", actual_close_date: "2026-01-15" })} onClose={() => {}} />,
+  );
   await userEvent.clear(await field("Actual close date"));
   await save();
   expect(await screen.findByText("Enter the close date")).toBeVisible();
@@ -66,7 +71,10 @@ test("a dialog says when its lists cannot be loaded", async () => {
 
 test("a server error shows by its field", async () => {
   mockApi({
-    "POST organizations": () => ({ status: 422, body: { detail: [{ loc: ["body", "name"], msg: "That name is too long" }] } }),
+    "POST organizations": () => ({
+      status: 422,
+      body: { detail: [{ loc: ["body", "name"], msg: "That name is too long" }] },
+    }),
   });
   renderApp(<OrganizationForm onClose={() => {}} />);
   await userEvent.type(await field("Name"), "Acme");

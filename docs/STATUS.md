@@ -4,12 +4,15 @@ The MVP is built as `docs/changes/mvp/plan.md` sets out, phases 1 to 7 and the a
 
 ## Run the app
 
-Needs Node.js 24 or later, [uv](https://docs.astral.sh/uv/), and Google Chrome for the tests.
+Needs Node.js 24 or later, [uv](https://docs.astral.sh/uv/), and, for the checks, Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks).
 
 - `npm install`: one-time setup, and again after dependencies change
 - `npm run dev`: start the app, then open http://localhost:5173
 - `npm run seed`: reset to the sample data
-- `npm test`: type checks, pytest, Vitest and Playwright
+- `npm run check`: formatting, lint, complexity, secret scan, then `npm test`
+- `npm run check:quick`: the same without the end-to-end tests
+- `npm run format`: fix formatting
+- `npm test`: type checks, pytest and Vitest with 80% coverage, and Playwright
 - `npm run types`: regenerate the frontend's API types after changing the API
 
 Data is kept in `data/accountable.db`. Schema changes are new Alembic revisions: `uv run alembic revision --autogenerate -m "..."`.

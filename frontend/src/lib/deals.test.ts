@@ -32,9 +32,15 @@ test("an empty board has no totals or shares", () => {
 
 test("a move to another column applies the stage rules and renumbers", () => {
   const moved = moveDeal(board, 1, "won", 1, today);
-  expect(columnDeals(moved, "won").map((d) => [d.id, d.position])).toEqual([[4, 0], [1, 1]]);
+  expect(columnDeals(moved, "won").map((d) => [d.id, d.position])).toEqual([
+    [4, 0],
+    [1, 1],
+  ]);
   expect(columnDeals(moved, "new").map((d) => [d.id, d.position])).toEqual([[2, 0]]);
-  expect(moved.find((d) => d.id === 1)).toMatchObject({ probability: 100, actual_close_date: today });
+  expect(moved.find((d) => d.id === 1)).toMatchObject({
+    probability: 100,
+    actual_close_date: today,
+  });
   expect(totals(openDeals(moved)).value).toBe(90_000);
 });
 

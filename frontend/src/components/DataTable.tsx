@@ -1,6 +1,11 @@
 import {
-  flexRender, getCoreRowModel, getFilteredRowModel, getSortedRowModel, useReactTable,
-  type ColumnDef, type SortingState,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type SortingState,
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, Pencil, Search, Trash2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -8,6 +13,8 @@ import { Empty } from "./ui";
 
 interface Props<T> {
   data: T[];
+  // Columns hold different value types, which TanStack Table's types only accept as any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   columns: ColumnDef<T, any>[];
   label: string;
   rowName: (row: T) => string;
@@ -17,10 +24,21 @@ interface Props<T> {
   filters?: ReactNode;
 }
 
-export default function DataTable<T>({ data, columns, label, rowName, onEdit, onDelete, emptyText, filters }: Props<T>) {
+export default function DataTable<T>({
+  data,
+  columns,
+  label,
+  rowName,
+  onEdit,
+  onDelete,
+  emptyText,
+  filters,
+}: Props<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState("");
 
+  // The React Compiler is not used, so skipping this component costs nothing
+  // eslint-disable-next-line react-hooks/incompatible-library
   const table = useReactTable({
     data,
     columns,
@@ -62,9 +80,14 @@ export default function DataTable<T>({ data, columns, label, rowName, onEdit, on
                   <th
                     key={header.id}
                     className="hint px-2 py-2"
-                    aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
+                    aria-sort={
+                      sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined
+                    }
                   >
-                    <button className="flex items-center gap-1 font-semibold" onClick={header.column.getToggleSortingHandler()}>
+                    <button
+                      className="flex items-center gap-1 font-semibold"
+                      onClick={header.column.getToggleSortingHandler()}
+                    >
                       {flexRender(header.column.columnDef.header, header.getContext())}
                       {sorted === "asc" && <ArrowUp className="size-3" aria-hidden />}
                       {sorted === "desc" && <ArrowDown className="size-3" aria-hidden />}
@@ -108,7 +131,9 @@ export default function DataTable<T>({ data, columns, label, rowName, onEdit, on
           ))}
         </tbody>
       </table>
-      {rows.length === 0 && <Empty>{data.length === 0 ? emptyText : "Nothing matches your search"}</Empty>}
+      {rows.length === 0 && (
+        <Empty>{data.length === 0 ? emptyText : "Nothing matches your search"}</Empty>
+      )}
     </section>
   );
 }

@@ -27,11 +27,22 @@ const rows: Row[] = [
 
 const table = (data: Row[]) =>
   renderApp(
-    <DataTable data={data} columns={columns} label="things" rowName={(r) => r.name} emptyText="No things yet" onEdit={() => {}} onDelete={() => {}} />,
+    <DataTable
+      data={data}
+      columns={columns}
+      label="things"
+      rowName={(r) => r.name}
+      emptyText="No things yet"
+      onEdit={() => {}}
+      onDelete={() => {}}
+    />,
   );
 
 const names = () =>
-  screen.getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell")[0].textContent);
+  screen
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => within(row).getAllByRole("cell")[0].textContent);
 
 test("search narrows the rows and explains an empty result", async () => {
   table(rows);
@@ -66,7 +77,15 @@ test("500 rows show without pages", () => {
 });
 
 test("contacts filter by status", async () => {
-  const contact = (id: number, name: string, status: string) => ({ id, name, status, organization_name: null, job_title: "", email: "", phone: "" });
+  const contact = (id: number, name: string, status: string) => ({
+    id,
+    name,
+    status,
+    organization_name: null,
+    job_title: "",
+    email: "",
+    phone: "",
+  });
   mockApi({ "GET contacts": [contact(1, "Ann", "lead"), contact(2, "Bob", "customer")] });
   renderApp(<Contacts />);
   await screen.findByText("Ann");

@@ -5,7 +5,8 @@ import { isClosed, OPEN_STAGES, stageInfo } from "./stages";
 export const isLate = (deal: Deal, today = todayISO()) =>
   !isClosed(deal.stage) && !!deal.expected_close_date && deal.expected_close_date < today;
 
-export const closeDate = (deal: Deal) => (isClosed(deal.stage) ? deal.actual_close_date : deal.expected_close_date);
+export const closeDate = (deal: Deal) =>
+  isClosed(deal.stage) ? deal.actual_close_date : deal.expected_close_date;
 
 export function totals(deals: Deal[]) {
   return {
@@ -31,7 +32,13 @@ export function openShares(deals: Deal[]) {
 }
 
 // The deals as the server will hold them after a card moves
-export function moveDeal(deals: Deal[], id: number, stage: Stage, position: number, today = todayISO()): Deal[] {
+export function moveDeal(
+  deals: Deal[],
+  id: number,
+  stage: Stage,
+  position: number,
+  today = todayISO(),
+): Deal[] {
   const current = deals.find((d) => d.id === id);
   if (!current) return deals;
   const changed = current.stage !== stage;

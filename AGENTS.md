@@ -16,4 +16,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 ## Testing
 
-Run `npm test` before calling a piece of work finished. It runs every check: types, pytest, Vitest and the Playwright end-to-end tests (needs Chrome). It stops at the first step that fails and exits non-zero.
+Run `npm run check` before calling a piece of work finished. It runs formatting, lint and complexity checks, a gitleaks secret scan and type checks (tsc and ty), then `npm test`: pytest and Vitest with at least 80% coverage, and the Playwright end-to-end tests (needs Chrome). It stops at the first step that fails and exits non-zero.
+
+- `npm run check:quick`: the same checks without the end-to-end tests
+- `npm run format`: fix formatting with Prettier and ruff

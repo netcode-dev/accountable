@@ -29,7 +29,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const fields = Object.fromEntries(detail.map((e) => [String(e.loc.at(-1)), e.msg as string]));
     throw new ApiError(detail[0].msg, response.status, fields);
   }
-  throw new ApiError(typeof detail === "string" ? detail : "Something went wrong. Try again.", response.status);
+  throw new ApiError(
+    typeof detail === "string" ? detail : "Something went wrong. Try again.",
+    response.status,
+  );
 }
 
 export const api = {

@@ -13,7 +13,9 @@ def test_a_name_is_enough_and_defaults_apply(api):
     assert deal["expected_close_date"] is None
     activity = api.activity(contact_id=contact["id"])
     assert activity["done"] is False
-    assert abs((datetime.now() - datetime.fromisoformat(activity["occurred_at"])).total_seconds()) < 60
+    assert (
+        abs((datetime.now() - datetime.fromisoformat(activity["occurred_at"])).total_seconds()) < 60
+    )
 
 
 def test_update_changes_only_what_is_sent(api):
@@ -23,7 +25,11 @@ def test_update_changes_only_what_is_sent(api):
     contact = api.contact(organization_id=organization["id"])
     assert contact["organization_name"] == "New name"
     updated = api.patch(f"contacts/{contact['id']}", status="customer", organization_id=None)
-    assert (updated["status"], updated["organization_id"], updated["name"]) == ("customer", None, "Ann")
+    assert (updated["status"], updated["organization_id"], updated["name"]) == (
+        "customer",
+        None,
+        "Ann",
+    )
 
 
 def test_details_include_linked_records(api):
@@ -52,28 +58,37 @@ def test_contact_timeline_includes_their_deals_newest_first(api):
 def test_activity_edit_and_done(api, today):
     contact = api.contact()
     activity = api.activity(contact_id=contact["id"], follow_up_date=str(today))
-    updated = api.patch(f"activities/{activity['id']}", description="Emailed", type="email", done=True)
+    updated = api.patch(
+        f"activities/{activity['id']}", description="Emailed", type="email", done=True
+    )
     assert (updated["description"], updated["type"], updated["done"]) == ("Emailed", "email", True)
 
 
-@pytest.mark.parametrize("path,body,field", [
-    ("organizations", {}, "name"),
-    ("organizations", {"name": "  "}, "name"),
-    ("contacts", {"name": "A", "status": "vip"}, "status"),
-    ("contacts", {"name": "A", "organization_id": 99}, "organization_id"),
-    ("deals", {"name": "A", "value_cents": -1}, "value_cents"),
-    ("deals", {"name": "A", "probability": 101}, "probability"),
-    ("deals", {"name": "A", "probability": -1}, "probability"),
-    ("deals", {"name": "A", "probability": 50.5}, "probability"),
-    ("deals", {"name": "A", "stage": "maybe"}, "stage"),
-    ("deals", {"name": "A", "contact_id": 99}, "contact_id"),
-    ("activities", {"type": "call", "description": "x"}, None),
-    ("activities", {"type": "call", "description": "x", "contact_id": 1, "deal_id": 1}, None),
-    ("activities", {"description": "x", "contact_id": 1}, "type"),
-    ("activities", {"type": "call", "contact_id": 1}, "description"),
-    ("activities", {"type": "call", "description": "x", "contact_id": 1, "occurred_at": None}, "occurred_at"),
-    ("activities", {"type": "stage_change", "description": "x", "contact_id": 1}, "type"),
-])
+@pytest.mark.parametrize(
+    "path,body,field",
+    [
+        ("organizations", {}, "name"),
+        ("organizations", {"name": "  "}, "name"),
+        ("contacts", {"name": "A", "status": "vip"}, "status"),
+        ("contacts", {"name": "A", "organization_id": 99}, "organization_id"),
+        ("deals", {"name": "A", "value_cents": -1}, "value_cents"),
+        ("deals", {"name": "A", "probability": 101}, "probability"),
+        ("deals", {"name": "A", "probability": -1}, "probability"),
+        ("deals", {"name": "A", "probability": 50.5}, "probability"),
+        ("deals", {"name": "A", "stage": "maybe"}, "stage"),
+        ("deals", {"name": "A", "contact_id": 99}, "contact_id"),
+        ("activities", {"type": "call", "description": "x"}, None),
+        ("activities", {"type": "call", "description": "x", "contact_id": 1, "deal_id": 1}, None),
+        ("activities", {"description": "x", "contact_id": 1}, "type"),
+        ("activities", {"type": "call", "contact_id": 1}, "description"),
+        (
+            "activities",
+            {"type": "call", "description": "x", "contact_id": 1, "occurred_at": None},
+            "occurred_at",
+        ),
+        ("activities", {"type": "stage_change", "description": "x", "contact_id": 1}, "type"),
+    ],
+)
 def test_invalid_input_is_rejected(api, path, body, field):
     api.contact()
     api.deal()

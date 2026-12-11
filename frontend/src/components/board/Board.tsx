@@ -1,6 +1,12 @@
 import {
-  DndContext, DragOverlay, KeyboardSensor, PointerSensor, useSensor, useSensors,
-  type DragEndEvent, type DragOverEvent,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragOverEvent,
 } from "@dnd-kit/core";
 import { sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useState } from "react";
@@ -11,27 +17,13 @@ import { STAGES } from "../../lib/stages";
 import { CardBody } from "./Card";
 import Column from "./Column";
 import { boardCollision } from "./collision";
+import { dropTarget } from "./dropTarget";
 
-// Where a card would land: the stage under it, and its place in that column
-function dropTarget(deals: Deal[], { active, over }: DragOverEvent | DragEndEvent) {
-  if (!over) return;
-  const column = STAGES.find((s) => s.key === over.id);
-  if (column) {
-    return { stage: column.key, position: columnDeals(deals, column.key).filter((d) => d.id !== active.id).length };
-  }
-  const card = deals.find((d) => d.id === over.id);
-  if (!card) return;
-  const cards = columnDeals(deals, card.stage);
-  let position = cards.findIndex((d) => d.id === card.id);
-  // Entering another column below a card's middle places it after that card
-  const moving = active.rect.current.translated;
-  if (!cards.some((d) => d.id === active.id) && moving && moving.top > over.rect.top + over.rect.height / 2) {
-    position += 1;
-  }
-  return { stage: card.stage, position };
-}
-
-export default function Board({ deals, onMove, onAdd }: {
+export default function Board({
+  deals,
+  onMove,
+  onAdd,
+}: {
   deals: Deal[];
   onMove: (id: number, stage: Stage, position: number) => void;
   onAdd: (stage?: Stage) => void;
@@ -68,7 +60,8 @@ export default function Board({ deals, onMove, onAdd }: {
     const target = event.over?.id === id ? dragged : dropTarget(shown, event);
     reset();
     if (!target || !before) return;
-    if (target.stage !== before.stage || target.position !== before.position) onMove(id, target.stage, target.position);
+    if (target.stage !== before.stage || target.position !== before.position)
+      onMove(id, target.stage, target.position);
   };
 
   const open = totals(openDeals(shown));
@@ -79,18 +72,26 @@ export default function Board({ deals, onMove, onAdd }: {
       <header className="mb-5 flex items-end justify-between gap-5">
         <div>
           <h1>Pipeline</h1>
-          <p className="text-slate font-serif text-[19px] italic">Every open deal, stage by stage.</p>
+          <p className="text-slate font-serif text-[19px] italic">
+            Every open deal, stage by stage.
+          </p>
         </div>
         <div className="bg-midnight text-mist flex items-center gap-7 rounded-2xl py-3 pr-3.5 pl-5">
           <div>
             <span className="block text-xs">Open value</span>
-            <strong className="num text-[22px] text-white" data-testid="open-value">{money(open.value)}</strong>
+            <strong className="num text-[22px] text-white" data-testid="open-value">
+              {money(open.value)}
+            </strong>
           </div>
           <div>
             <span className="block text-xs">Expected revenue</span>
-            <strong className="num text-[22px] text-white" data-testid="expected-revenue">{money(open.expected)}</strong>
+            <strong className="num text-[22px] text-white" data-testid="expected-revenue">
+              {money(open.expected)}
+            </strong>
           </div>
-          <button className="btn btn-primary" onClick={() => onAdd()}>Add deal</button>
+          <button className="btn btn-primary" onClick={() => onAdd()}>
+            Add deal
+          </button>
         </div>
       </header>
 
@@ -106,8 +107,14 @@ export default function Board({ deals, onMove, onAdd }: {
             ))}
           </ul>
         </div>
-        <div className="bg-page mt-[9px] flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
-          {shares.map(({ stage, value }) => value > 0 && <i key={stage.key} style={{ flex: value, background: stage.color }} />)}
+        <div
+          className="bg-page mt-[9px] flex h-3.5 gap-0.5 overflow-hidden rounded-full"
+          aria-hidden
+        >
+          {shares.map(
+            ({ stage, value }) =>
+              value > 0 && <i key={stage.key} style={{ flex: value, background: stage.color }} />,
+          )}
         </div>
       </section>
 
@@ -121,11 +128,18 @@ export default function Board({ deals, onMove, onAdd }: {
       >
         <div className="grid grid-cols-[repeat(6,minmax(172px,1fr))] gap-3 overflow-x-auto pb-1">
           {STAGES.map((stage) => (
-            <Column key={stage.key} stage={stage} deals={columnDeals(shown, stage.key)} onAdd={() => onAdd(stage.key)} />
+            <Column
+              key={stage.key}
+              stage={stage}
+              deals={columnDeals(shown, stage.key)}
+              onAdd={() => onAdd(stage.key)}
+            />
           ))}
         </div>
         {/* The floating copy never blocks the next grab, even while it settles */}
-        <DragOverlay className="pointer-events-none">{active && <CardBody deal={active} />}</DragOverlay>
+        <DragOverlay className="pointer-events-none">
+          {active && <CardBody deal={active} />}
+        </DragOverlay>
       </DndContext>
     </>
   );

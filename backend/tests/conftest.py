@@ -1,11 +1,9 @@
 from datetime import date
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
-from app.db import database_path, downgrade, make_engine, metadata, upgrade
+from app.db import database_path, make_engine, upgrade
 from app.main import create_app
+from fastapi.testclient import TestClient
 
 
 @pytest.fixture(autouse=True)
@@ -64,7 +62,9 @@ class Api:
         return self.post("deals", name=name, **fields)
 
     def activity(self, description="Called", **fields):
-        return self.post("activities", description=description, type=fields.pop("type", "call"), **fields)
+        return self.post(
+            "activities", description=description, type=fields.pop("type", "call"), **fields
+        )
 
     def move(self, deal, stage, position=0):
         return self.post(f"deals/{deal['id']}/move", expect=200, stage=stage, position=position)

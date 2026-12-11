@@ -26,7 +26,9 @@ export default function Organization() {
                 <ul>
                   {organization.contacts.map((contact) => (
                     <li key={contact.id} className="flex items-center gap-3 py-2">
-                      <Link className="link" to={`/contacts/${contact.id}`}>{contact.name}</Link>
+                      <Link className="link" to={`/contacts/${contact.id}`}>
+                        {contact.name}
+                      </Link>
                       <span className="hint flex-1">{contact.job_title}</span>
                       <StatusBadge status={contact.status} />
                     </li>

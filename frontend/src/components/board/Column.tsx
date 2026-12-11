@@ -7,7 +7,15 @@ import { money, shortMoney } from "../../lib/format";
 import type { StageInfo } from "../../lib/stages";
 import Card from "./Card";
 
-export default function Column({ stage, deals, onAdd }: { stage: StageInfo; deals: Deal[]; onAdd: () => void }) {
+export default function Column({
+  stage,
+  deals,
+  onAdd,
+}: {
+  stage: StageInfo;
+  deals: Deal[];
+  onAdd: () => void;
+}) {
   const { setNodeRef } = useDroppable({ id: stage.key });
   const { count, value, expected } = totals(deals);
 
@@ -18,10 +26,17 @@ export default function Column({ stage, deals, onAdd }: { stage: StageInfo; deal
       className="flex h-[calc(100vh-224px)] min-h-96 min-w-0 flex-col gap-2 rounded-2xl bg-white p-2.5"
     >
       <header className="flex items-center justify-between">
-        <h2 className="badge px-3 py-[5px] text-[12.5px]" style={{ background: stage.color, color: stage.ink }}>
+        <h2
+          className="badge px-3 py-[5px] text-[12.5px]"
+          style={{ background: stage.color, color: stage.ink }}
+        >
           {stage.label}
         </h2>
-        <button className="btn-quiet flex size-6.5 items-center justify-center rounded-lg" aria-label={`Add deal to ${stage.label}`} onClick={onAdd}>
+        <button
+          className="btn-quiet flex size-6.5 items-center justify-center rounded-lg"
+          aria-label={`Add deal to ${stage.label}`}
+          onClick={onAdd}
+        >
           <Plus className="size-4" aria-hidden />
         </button>
       </header>

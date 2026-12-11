@@ -17,9 +17,17 @@ const columns = [
   column.accessor("name", {
     header: "Name",
     sortingFn: "text",
-    cell: (c) => <Link className="link" to={`/deals/${c.row.original.id}`}>{c.getValue()}</Link>,
+    cell: (c) => (
+      <Link className="link" to={`/deals/${c.row.original.id}`}>
+        {c.getValue()}
+      </Link>
+    ),
   }),
-  column.accessor((d) => d.organization_name ?? "", { id: "organization", header: "Organization", sortingFn: "text" }),
+  column.accessor((d) => d.organization_name ?? "", {
+    id: "organization",
+    header: "Organization",
+    sortingFn: "text",
+  }),
   column.accessor((d) => stageInfo(d.stage).label, {
     id: "stage",
     header: "Stage",
@@ -61,7 +69,9 @@ export default function Deals() {
   return (
     <>
       <PageHeader title="Deals">
-        <button className="btn btn-primary" onClick={() => setForm({})}>Add deal</button>
+        <button className="btn btn-primary" onClick={() => setForm({})}>
+          Add deal
+        </button>
       </PageHeader>
       <QueryState query={query}>
         {(data) => (
@@ -78,7 +88,9 @@ export default function Deals() {
         )}
       </QueryState>
       {form && <DealForm deal={form.record} onClose={() => setForm(undefined)} />}
-      {deleting && <DeleteRecord resource="deals" record={deleting} onClose={() => setDeleting(undefined)} />}
+      {deleting && (
+        <DeleteRecord resource="deals" record={deleting} onClose={() => setDeleting(undefined)} />
+      )}
     </>
   );
 }

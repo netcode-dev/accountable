@@ -23,8 +23,10 @@ def list_contacts(conn: Conn):
 @router.post("", response_model=schemas.Contact, status_code=201)
 def create_contact(body: schemas.ContactCreate, conn: Conn):
     check_link(conn, organizations, body.organization_id, "organization_id")
-    result = conn.execute(insert(contacts).values(**body.model_dump()))
-    return one(conn, result.inserted_primary_key[0])
+    new_id = conn.execute(
+        insert(contacts).values(**body.model_dump()).returning(contacts.c.id)
+    ).scalar_one()
+    return one(conn, new_id)
 
 
 @router.get("/{contact_id}", response_model=schemas.ContactDetail)
@@ -37,7 +39,9 @@ def get_contact(contact_id: int, conn: Conn):
     )
     return {
         **contact,
-        "deals": rows(conn, deal_query().where(deals.c.contact_id == contact_id).order_by(deals.c.id.desc())),
+        "deals": rows(
+            conn, deal_query().where(deals.c.contact_id == contact_id).order_by(deals.c.id.desc())
+        ),
         "activities": rows(conn, newest_first(timeline)),
     }
 

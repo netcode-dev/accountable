@@ -5,7 +5,9 @@ import { activity, deal, mockApi, renderApp } from "../test/utils";
 
 const ask = async (resource: "organizations" | "contacts" | "deals", detail: object) => {
   mockApi({ [`GET ${resource}/1`]: detail });
-  renderApp(<DeleteRecord resource={resource} record={{ id: 1, name: "Acme" }} onClose={() => {}} />);
+  renderApp(
+    <DeleteRecord resource={resource} record={{ id: 1, name: "Acme" }} onClose={() => {}} />,
+  );
   return screen.findByRole("alertdialog");
 };
 
@@ -20,7 +22,9 @@ test("deleting a contact counts only its own activities", async () => {
     deals: [deal()],
     activities: [activity(), activity({ id: 2, contact_id: null, deal_id: 5 })],
   });
-  expect(dialog).toHaveTextContent("1 deal will be kept, without a main contact. 1 activity will be deleted with it.");
+  expect(dialog).toHaveTextContent(
+    "1 deal will be kept, without a main contact. 1 activity will be deleted with it.",
+  );
 });
 
 test("deleting a deal states how many activities go with it", async () => {

@@ -1,5 +1,3 @@
-from datetime import datetime
-
 from fastapi import APIRouter
 from sqlalchemy import delete, insert, update
 
@@ -26,10 +24,10 @@ def get_editable(conn, activity_id: int):
 def create_activity(body: schemas.ActivityCreate, conn: Conn):
     check_link(conn, contacts, body.contact_id, "contact_id")
     check_link(conn, deals, body.deal_id, "deal_id")
-    values = body.model_dump()
-    values["occurred_at"] = values["occurred_at"] or datetime.now()
-    result = conn.execute(insert(activities).values(**values))
-    return one(conn, result.inserted_primary_key[0])
+    new_id = conn.execute(
+        insert(activities).values(**body.model_dump()).returning(activities.c.id)
+    ).scalar_one()
+    return one(conn, new_id)
 
 
 @router.patch("/{activity_id}", response_model=schemas.Activity)

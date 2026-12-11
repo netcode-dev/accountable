@@ -14,7 +14,11 @@ const columns = [
   column.accessor("name", {
     header: "Name",
     sortingFn: "text",
-    cell: (c) => <Link className="link" to={`/organizations/${c.row.original.id}`}>{c.getValue()}</Link>,
+    cell: (c) => (
+      <Link className="link" to={`/organizations/${c.row.original.id}`}>
+        {c.getValue()}
+      </Link>
+    ),
   }),
   column.accessor("industry", { header: "Industry", sortingFn: "text" }),
   column.accessor("website", { header: "Website", sortingFn: "text" }),
@@ -28,7 +32,9 @@ export default function Organizations() {
   return (
     <>
       <PageHeader title="Organizations">
-        <button className="btn btn-primary" onClick={() => setForm({})}>Add organization</button>
+        <button className="btn btn-primary" onClick={() => setForm({})}>
+          Add organization
+        </button>
       </PageHeader>
       <QueryState query={query}>
         {(data) => (
@@ -44,7 +50,13 @@ export default function Organizations() {
         )}
       </QueryState>
       {form && <OrganizationForm organization={form.record} onClose={() => setForm(undefined)} />}
-      {deleting && <DeleteRecord resource="organizations" record={deleting} onClose={() => setDeleting(undefined)} />}
+      {deleting && (
+        <DeleteRecord
+          resource="organizations"
+          record={deleting}
+          onClose={() => setDeleting(undefined)}
+        />
+      )}
     </>
   );
 }

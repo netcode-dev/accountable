@@ -1,14 +1,13 @@
 from collections import Counter
-from datetime import date, datetime
+from datetime import date
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import select
-
 from app.db import activities, contacts, database_path, deals, make_engine, organizations
 from app.main import create_app
 from app.seed import reset
 from app.services.dashboard import last_months
+from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 # The start of a month, a year end and a leap day are the awkward dates
 DAYS = [date(2026, 12, 10), date(2027, 3, 1), date(2026, 12, 31), date(2028, 2, 29), date.today()]
@@ -28,13 +27,23 @@ def test_sample_data_is_realistic_on_any_day(today):
     assert (len(orgs), len(people), len(all_deals), len(logged)) == (15, 40, 60, 120)
     assert len({o.industry for o in orgs}) >= 5
     assert {c.status for c in people} == {"lead", "qualified", "customer"}
-    assert {d.stage for d in all_deals} == {"new", "qualified", "proposal", "negotiation", "won", "lost"}
+    assert {d.stage for d in all_deals} == {
+        "new",
+        "qualified",
+        "proposal",
+        "negotiation",
+        "won",
+        "lost",
+    }
     for stage in ("won", "lost"):
         months = {d.actual_close_date.strftime("%Y-%m") for d in all_deals if d.stage == stage}
         assert months == set(last_months(today))
     assert all(d.actual_close_date <= today for d in all_deals if d.actual_close_date)
-    assert any(d.actual_close_date is None and d.expected_close_date < today
-               for d in all_deals if d.stage == "new")
+    assert any(
+        d.actual_close_date is None and d.expected_close_date < today
+        for d in all_deals
+        if d.stage == "new"
+    )
     due = [a.follow_up_date for a in logged if a.follow_up_date and not a.done]
     assert any(d < today for d in due) and any(d >= today for d in due)
     assert max(a.occurred_at for a in logged).date() <= today

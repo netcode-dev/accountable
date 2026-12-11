@@ -2,7 +2,14 @@ from datetime import timedelta
 
 import pytest
 
-USUAL = [("new", 10), ("qualified", 25), ("proposal", 50), ("negotiation", 75), ("won", 100), ("lost", 0)]
+USUAL = [
+    ("new", 10),
+    ("qualified", 25),
+    ("proposal", 50),
+    ("negotiation", 75),
+    ("won", 100),
+    ("lost", 0),
+]
 
 
 @pytest.mark.parametrize("stage,probability", USUAL)
@@ -45,8 +52,13 @@ def test_closing_through_the_form_with_an_empty_date_sets_today(api, today):
 
 def test_both_close_dates_can_be_edited(api):
     deal = api.deal(stage="won")
-    edited = api.patch(f"deals/{deal['id']}", actual_close_date="2026-01-15", expected_close_date="2026-01-10")
-    assert (edited["actual_close_date"], edited["expected_close_date"]) == ("2026-01-15", "2026-01-10")
+    edited = api.patch(
+        f"deals/{deal['id']}", actual_close_date="2026-01-15", expected_close_date="2026-01-10"
+    )
+    assert (edited["actual_close_date"], edited["expected_close_date"]) == (
+        "2026-01-15",
+        "2026-01-10",
+    )
     # Reordering a closed deal keeps its date
     assert api.move(deal, "won")["actual_close_date"] == "2026-01-15"
 
@@ -59,7 +71,10 @@ def test_stage_changes_are_recorded_from_board_and_form(api):
     deal = api.deal(stage="proposal")
     api.move(deal, "negotiation")
     api.patch(f"deals/{deal['id']}", stage="won")
-    assert timeline(api, deal) == ["Moved from Negotiation to Won", "Moved from Proposal to Negotiation"]
+    assert timeline(api, deal) == [
+        "Moved from Negotiation to Won",
+        "Moved from Proposal to Negotiation",
+    ]
     assert api.get("dashboard")["recent_activity"][0]["type"] == "stage_change"
 
 

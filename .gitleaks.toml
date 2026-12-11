@@ -1,0 +1,15 @@
+# Default rules; the git-ignored .env and generated or installed folders are not scanned
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local and generated files outside version control"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.git/''',
+  '''(^|/)(data|test-results|playwright-report|coverage|dist)/''',
+  '''(^|/)\.(pytest|ruff)_cache/''',
+  '''(^|/)__pycache__/''',
+]

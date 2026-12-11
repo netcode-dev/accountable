@@ -2,9 +2,17 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import type { FieldValues, Path, UseFormReturn } from "react-hook-form";
 import { ApiError } from "../../api/client";
 
-export function Field({ label, error, children, wide }: {
+// Any error object from React Hook Form, or none
+type FieldError = { message?: string } | undefined;
+
+export function Field({
+  label,
+  error,
+  children,
+  wide,
+}: {
   label: string;
-  error?: string;
+  error?: FieldError;
   children: ReactNode;
   wide?: boolean;
 }) {
@@ -14,18 +22,24 @@ export function Field({ label, error, children, wide }: {
         <span className="hint mb-1 block font-semibold">{label}</span>
         {children}
       </label>
-      {error && (
+      {error?.message && (
         <p role="alert" className="text-raspberry mt-1 text-xs font-bold">
-          {error}
+          {error.message}
         </p>
       )}
     </div>
   );
 }
 
-export function FormShell({ children, error, busy, onSubmit, onCancel }: {
+export function FormShell({
+  children,
+  error,
+  busy,
+  onSubmit,
+  onCancel,
+}: {
   children: ReactNode;
-  error?: string;
+  error?: FieldError;
   busy: boolean;
   onSubmit: (event: FormEvent) => void;
   onCancel: () => void;
@@ -33,9 +47,9 @@ export function FormShell({ children, error, busy, onSubmit, onCancel }: {
   return (
     <form onSubmit={onSubmit} noValidate>
       <div className="grid grid-cols-2 gap-3">{children}</div>
-      {error && (
+      {error?.message && (
         <p role="alert" className="text-raspberry mt-3 font-bold">
-          {error}
+          {error.message}
         </p>
       )}
       <div className="mt-5 flex justify-end gap-2">
@@ -51,7 +65,11 @@ export function FormShell({ children, error, busy, onSubmit, onCancel }: {
 }
 
 // Server errors land beside their field, or at the foot of the form
-export function useSubmit<T extends FieldValues>(form: UseFormReturn<T>, save: (values: T) => Promise<unknown>, done: () => void) {
+export function useSubmit<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  save: (values: T) => Promise<unknown>,
+  done: () => void,
+) {
   const [busy, setBusy] = useState(false);
 
   const submit = form.handleSubmit(async (values) => {

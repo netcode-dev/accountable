@@ -5,7 +5,15 @@ const overlay = "fixed inset-0 z-40 bg-midnight/45";
 const content =
   "fixed top-1/2 left-1/2 z-40 max-h-[90vh] w-[min(32rem,92vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6";
 
-export default function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export default function Modal({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
@@ -19,7 +27,13 @@ export default function Modal({ title, onClose, children }: { title: string; onC
   );
 }
 
-export function Confirm({ title, message, busy, onConfirm, onClose }: {
+export function Confirm({
+  title,
+  message,
+  busy,
+  onConfirm,
+  onClose,
+}: {
   title: string;
   message: string;
   busy?: boolean;

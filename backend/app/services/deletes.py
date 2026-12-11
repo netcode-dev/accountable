@@ -6,7 +6,11 @@ from .deal_rules import close_gaps
 
 def delete_organization(conn: Connection, organization_id: int) -> None:
     for table in (contacts, deals):
-        conn.execute(update(table).where(table.c.organization_id == organization_id).values(organization_id=None))
+        conn.execute(
+            update(table)
+            .where(table.c.organization_id == organization_id)
+            .values(organization_id=None)
+        )
     conn.execute(delete(organizations).where(organizations.c.id == organization_id))
 
 

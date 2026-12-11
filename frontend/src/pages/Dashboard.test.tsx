@@ -15,7 +15,10 @@ const empty: Dashboard = {
   open_value_cents: 0,
   expected_revenue_cents: 0,
   months: months.map((m) => ({ ...m, deals: 0, revenue_cents: 0 })),
-  funnel: ["new", "qualified", "proposal", "negotiation", "won"].map((stage) => ({ stage: stage as "new", value_cents: 0 })),
+  funnel: ["new", "qualified", "proposal", "negotiation", "won"].map((stage) => ({
+    stage: stage as "new",
+    value_cents: 0,
+  })),
   closing_soon: [],
   follow_ups: { overdue: [], upcoming: [] },
   recent_activity: [],

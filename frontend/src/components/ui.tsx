@@ -3,7 +3,15 @@ import type { ActivityType, Stage, Status } from "../api/types";
 import { ACTIVITY_TYPES, STATUSES } from "../lib/labels";
 import { stageInfo } from "../lib/stages";
 
-export function PageHeader({ title, tagline, children }: { title: ReactNode; tagline?: ReactNode; children?: ReactNode }) {
+export function PageHeader({
+  title,
+  tagline,
+  children,
+}: {
+  title: ReactNode;
+  tagline?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <header className="mb-5 flex items-end justify-between gap-5">
       <div className="min-w-0">
@@ -15,7 +23,12 @@ export function PageHeader({ title, tagline, children }: { title: ReactNode; tag
   );
 }
 
-export function Panel({ title, hint, children, className = "" }: {
+export function Panel({
+  title,
+  hint,
+  children,
+  className = "",
+}: {
   title: string;
   hint?: ReactNode;
   children: ReactNode;
@@ -32,7 +45,9 @@ export function Panel({ title, hint, children, className = "" }: {
   );
 }
 
-export const Empty = ({ children }: { children: ReactNode }) => <p className="hint py-3">{children}</p>;
+export const Empty = ({ children }: { children: ReactNode }) => (
+  <p className="hint py-3">{children}</p>
+);
 
 export function StageBadge({ stage }: { stage: Stage }) {
   const { label, color, ink } = stageInfo(stage);
@@ -65,5 +80,7 @@ const KIND_STYLES: Record<ActivityType, string> = {
 };
 
 export const KindBadge = ({ type }: { type: ActivityType }) => (
-  <span className={`badge w-23 shrink-0 text-center ${KIND_STYLES[type]}`}>{ACTIVITY_TYPES[type]}</span>
+  <span className={`badge w-23 shrink-0 text-center ${KIND_STYLES[type]}`}>
+    {ACTIVITY_TYPES[type]}
+  </span>
 );

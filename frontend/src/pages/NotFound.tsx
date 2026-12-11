@@ -5,7 +5,9 @@ export default function NotFound() {
   return (
     <>
       <PageHeader title="Page not found" />
-      <Link className="link" to="/">Go to the dashboard</Link>
+      <Link className="link" to="/">
+        Go to the dashboard
+      </Link>
     </>
   );
 }

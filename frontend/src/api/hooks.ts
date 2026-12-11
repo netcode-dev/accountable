@@ -3,11 +3,19 @@ import { useNotify } from "../components/Notices";
 import { moveDeal } from "../lib/deals";
 import { api } from "./client";
 import type {
-  Contact, ContactDetail, Dashboard, Deal, DealDetail, DealMove,
-  Organization, OrganizationDetail, Resource,
+  Contact,
+  ContactDetail,
+  Dashboard,
+  Deal,
+  DealDetail,
+  DealMove,
+  Organization,
+  OrganizationDetail,
+  Resource,
 } from "./types";
 
-export const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+export const createQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { retry: false } } });
 
 const useList = <T>(resource: Resource) =>
   useQuery({ queryKey: [resource], queryFn: () => api.get<T[]>(resource) });
@@ -61,7 +69,8 @@ export function useMoveDeal() {
       notify("The move could not be saved, so the card is back where it was.", "error");
     },
     onSettled: () => {
-      if (queryClient.isMutating({ mutationKey: ["move"] }) === 1) return queryClient.invalidateQueries();
+      if (queryClient.isMutating({ mutationKey: ["move"] }) === 1)
+        return queryClient.invalidateQueries();
     },
   });
 

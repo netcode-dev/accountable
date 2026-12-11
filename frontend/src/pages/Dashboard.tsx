@@ -22,12 +22,20 @@ function Figure({ label, value, note }: { label: string; value: string; note: st
 }
 
 // Who an activity is with, linked to that record
-function Subject({ activity, organization = true }: { activity: Activity; organization?: boolean }) {
+function Subject({
+  activity,
+  organization = true,
+}: {
+  activity: Activity;
+  organization?: boolean;
+}) {
   const to = activity.deal_id ? `/deals/${activity.deal_id}` : `/contacts/${activity.contact_id}`;
   const name = activity.deal_id ? activity.deal_name : activity.contact_name;
   return (
     <p className="hint text-xs leading-[17.5px]">
-      <Link className="hover:underline" to={to}>{name}</Link>
+      <Link className="hover:underline" to={to}>
+        {name}
+      </Link>
       {organization && activity.organization_name && ` · ${activity.organization_name}`}
     </p>
   );
@@ -42,7 +50,10 @@ function Funnel({ funnel }: { funnel: Figures["funnel"] }) {
           <span>{stageInfo(stage).label}</span>
           <i
             className="mx-auto block h-8.5 rounded-md"
-            style={{ width: `${(value_cents / widest) * 100}%`, background: stageInfo(stage).color }}
+            style={{
+              width: `${(value_cents / widest) * 100}%`,
+              background: stageInfo(stage).color,
+            }}
           />
           <b className="num text-right text-[12.5px]">{money(value_cents)}</b>
         </li>
@@ -57,16 +68,25 @@ function ClosingSoon({ deals }: { deals: Figures["closing_soon"] }) {
     <ul>
       {deals.map((deal) => (
         <li key={deal.id} className="flex items-center gap-2.5 py-1">
-          <i className="size-2.5 flex-none rounded-full" style={{ background: stageInfo(deal.stage).color }} />
+          <i
+            className="size-2.5 flex-none rounded-full"
+            style={{ background: stageInfo(deal.stage).color }}
+          />
           <div className="min-w-0 flex-1">
-            <Link className="link block text-[13.5px]" to={`/deals/${deal.id}`}>{deal.name}</Link>
+            <Link className="link block text-[13.5px]" to={`/deals/${deal.id}`}>
+              {deal.name}
+            </Link>
             <p className="hint text-xs leading-[17.5px]">
               {[deal.organization_name, stageInfo(deal.stage).label].filter(Boolean).join(" · ")}
             </p>
           </div>
           {isLate(deal) && <LateBadge />}
-          <span className="num hint text-[11.5px] whitespace-nowrap">{formatDate(deal.expected_close_date!)}</span>
-          <span className="num w-18 text-right text-[13px] font-bold">{money(deal.value_cents)}</span>
+          <span className="num hint text-[11.5px] whitespace-nowrap">
+            {formatDate(deal.expected_close_date!)}
+          </span>
+          <span className="num w-18 text-right text-[13px] font-bold">
+            {money(deal.value_cents)}
+          </span>
         </li>
       ))}
     </ul>
@@ -83,7 +103,9 @@ function FollowUp({ activity }: { activity: Activity }) {
         <Subject activity={activity} />
       </div>
       {activity.follow_up_date! < todayISO() && <LateBadge label="Overdue" />}
-      <span className="num hint text-[11.5px] whitespace-nowrap">{formatDate(activity.follow_up_date!)}</span>
+      <span className="num hint text-[11.5px] whitespace-nowrap">
+        {formatDate(activity.follow_up_date!)}
+      </span>
       <button
         className="btn btn-quiet btn-small"
         disabled={save.isPending}
@@ -108,9 +130,21 @@ export function DashboardView({ figures }: { figures: Figures }) {
           value={money(figures.open_value_cents)}
           note={figures.open_deals === 1 ? "1 open deal" : `${figures.open_deals} open deals`}
         />
-        <Figure label="Expected revenue" value={money(figures.expected_revenue_cents)} note="Value × probability" />
-        <Figure label="Revenue won this month" value={money(month.revenue_cents)} note={`${money(lastMonth.revenue_cents)} last month`} />
-        <Figure label="Deals won this month" value={String(month.deals)} note={`${lastMonth.deals} last month`} />
+        <Figure
+          label="Expected revenue"
+          value={money(figures.expected_revenue_cents)}
+          note="Value × probability"
+        />
+        <Figure
+          label="Revenue won this month"
+          value={money(month.revenue_cents)}
+          note={`${money(lastMonth.revenue_cents)} last month`}
+        />
+        <Figure
+          label="Deals won this month"
+          value={String(month.deals)}
+          note={`${lastMonth.deals} last month`}
+        />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <Panel title="Revenue won" hint="Last 12 months">
@@ -146,7 +180,9 @@ export function DashboardView({ figures }: { figures: Figures }) {
                   <p className="text-[13.5px] font-semibold break-words">{a.description}</p>
                   <Subject activity={a} organization={Boolean(a.deal_id)} />
                 </div>
-                <span className="num hint text-[11.5px] whitespace-nowrap">{shortDate(a.occurred_at)}</span>
+                <span className="num hint text-[11.5px] whitespace-nowrap">
+                  {shortDate(a.occurred_at)}
+                </span>
               </li>
             ))}
           </ul>
@@ -164,7 +200,9 @@ export default function Dashboard() {
   return (
     <>
       <PageHeader title="Dashboard" tagline={`${longDay()}. Here is how sales are going.`}>
-        <button className="btn btn-primary" onClick={() => setAdding(true)}>Add deal</button>
+        <button className="btn btn-primary" onClick={() => setAdding(true)}>
+          Add deal
+        </button>
       </PageHeader>
       <QueryState query={query}>{(figures) => <DashboardView figures={figures} />}</QueryState>
       {adding && <DealForm onClose={() => setAdding(false)} />}

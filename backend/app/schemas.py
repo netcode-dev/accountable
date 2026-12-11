@@ -1,7 +1,15 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, NaiveDatetime, StringConstraints, model_validator
+from pydantic import (
+    MISSING,
+    BaseModel,
+    ConfigDict,
+    Field,
+    NaiveDatetime,
+    StringConstraints,
+    model_validator,
+)
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -10,7 +18,9 @@ ActivityType = Literal["note", "call", "email", "stage_change"]
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)]
-Description = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)]
+Description = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000)
+]
 Cents = Annotated[int, Field(ge=0, le=10**14)]
 Probability = Annotated[int, Field(ge=0, le=100)]
 
@@ -30,10 +40,10 @@ class OrganizationCreate(Input):
 
 
 class OrganizationUpdate(Input):
-    name: Name = None
-    website: Text = None
-    industry: Text = None
-    notes: Text = None
+    name: Name | MISSING = MISSING
+    website: Text | MISSING = MISSING
+    industry: Text | MISSING = MISSING
+    notes: Text | MISSING = MISSING
 
 
 class ContactCreate(Input):
@@ -46,12 +56,12 @@ class ContactCreate(Input):
 
 
 class ContactUpdate(Input):
-    name: Name = None
-    email: Text = None
-    phone: Text = None
-    job_title: Text = None
+    name: Name | MISSING = MISSING
+    email: Text | MISSING = MISSING
+    phone: Text | MISSING = MISSING
+    job_title: Text | MISSING = MISSING
     organization_id: int | None = None
-    status: Status = None
+    status: Status | MISSING = MISSING
 
 
 class DealCreate(Input):
@@ -66,11 +76,11 @@ class DealCreate(Input):
 
 
 class DealUpdate(Input):
-    name: Name = None
+    name: Name | MISSING = MISSING
     organization_id: int | None = None
     contact_id: int | None = None
-    stage: Stage = None
-    value_cents: Cents = None
+    stage: Stage | MISSING = MISSING
+    value_cents: Cents | MISSING = MISSING
     probability: Probability | None = None
     expected_close_date: date | None = None
     actual_close_date: date | None = None
@@ -86,7 +96,7 @@ class ActivityCreate(Input):
     contact_id: int | None = None
     deal_id: int | None = None
     description: Description
-    occurred_at: NaiveDatetime = None
+    occurred_at: NaiveDatetime = Field(default_factory=datetime.now)
     follow_up_date: date | None = None
     done: bool = False
 
@@ -98,11 +108,11 @@ class ActivityCreate(Input):
 
 
 class ActivityUpdate(Input):
-    type: LoggedType = None
-    description: Description = None
-    occurred_at: NaiveDatetime = None
+    type: LoggedType | MISSING = MISSING
+    description: Description | MISSING = MISSING
+    occurred_at: NaiveDatetime | MISSING = MISSING
     follow_up_date: date | None = None
-    done: bool = None
+    done: bool | MISSING = MISSING
 
 
 class Organization(BaseModel):

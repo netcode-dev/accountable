@@ -38,7 +38,9 @@ def create_deal(body: schemas.DealCreate, conn: Conn):
 def get_deal(deal_id: int, conn: Conn):
     return {
         **one(conn, deal_id),
-        "activities": rows(conn, newest_first(activity_query().where(activities.c.deal_id == deal_id))),
+        "activities": rows(
+            conn, newest_first(activity_query().where(activities.c.deal_id == deal_id))
+        ),
     }
 
 
@@ -49,7 +51,10 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn):
     changes = body.model_dump(exclude_unset=True)
     check_links(conn, changes)
     # A deal that stays closed keeps a close date
-    stays_closed = current.stage in deal_rules.CLOSED_STAGES and changes.get("stage", current.stage) == current.stage
+    stays_closed = (
+        current.stage in deal_rules.CLOSED_STAGES
+        and changes.get("stage", current.stage) == current.stage
+    )
     if stays_closed and "actual_close_date" in changes and changes["actual_close_date"] is None:
         raise invalid("actual_close_date", "Enter the close date")
     deal_rules.change_deal(conn, current, changes, datetime.now())
@@ -60,7 +65,9 @@ def update_deal(deal_id: int, body: schemas.DealUpdate, conn: Conn):
 def move_deal(deal_id: int, body: schemas.DealMove, conn: Conn):
     deal_rules.lock(conn, deal_id)
     current = get_row(conn, deals, deal_id)
-    deal_rules.change_deal(conn, current, {"stage": body.stage}, datetime.now(), position=body.position)
+    deal_rules.change_deal(
+        conn, current, {"stage": body.stage}, datetime.now(), position=body.position
+    )
     return one(conn, deal_id)
 
 

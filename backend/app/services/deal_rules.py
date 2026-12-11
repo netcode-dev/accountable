@@ -4,7 +4,14 @@ from sqlalchemy import Connection, insert, select, update
 
 from ..db import activities, deals, is_id
 
-USUAL_PROBABILITY = {"new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0}
+USUAL_PROBABILITY = {
+    "new": 10,
+    "qualified": 25,
+    "proposal": 50,
+    "negotiation": 75,
+    "won": 100,
+    "lost": 0,
+}
 STAGES = list(USUAL_PROBABILITY)
 OPEN_STAGES = STAGES[:4]
 CLOSED_STAGES = STAGES[4:]
@@ -63,23 +70,27 @@ def close_gaps(conn: Connection, stage: str) -> None:
 
 
 def log_stage_change(conn: Connection, deal_id: int, old: str, new: str, now: datetime) -> None:
-    conn.execute(insert(activities).values(
-        type="stage_change",
-        deal_id=deal_id,
-        description=f"Moved from {old.title()} to {new.title()}",
-        occurred_at=now,
-        done=False,
-    ))
+    conn.execute(
+        insert(activities).values(
+            type="stage_change",
+            deal_id=deal_id,
+            description=f"Moved from {old.title()} to {new.title()}",
+            occurred_at=now,
+            done=False,
+        )
+    )
 
 
 def create_deal(conn: Connection, values: dict, today: date) -> int:
     values = new_deal_values(values, today)
-    deal_id = conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+    deal_id = conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
     place(conn, deal_id, values["stage"], 0)
     return deal_id
 
 
-def change_deal(conn: Connection, current, changes: dict, now: datetime, position: int | None = None) -> None:
+def change_deal(
+    conn: Connection, current, changes: dict, now: datetime, position: int | None = None
+) -> None:
     """Apply edits to a deal. A position is given for moves on the board."""
     changes = changed_deal_values(current, changes, now.date())
     stage = changes.get("stage", current.stage)

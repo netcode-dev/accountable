@@ -96,7 +96,8 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **N2** The app needs no internet connection once installed. The API answers only requests addressed to `localhost` or `127.0.0.1`.
 - **N3** Changes survive refresh and restart.
 - **N4** `npm run seed` resets to the sample data.
-- **N5** `npm test` runs all tests, using its own database, and fails if any test fails.
+- **N5** `npm test` runs all tests, using its own database, and fails if any test fails or unit test coverage is below 80%.
+- **N6** `npm run check` also checks formatting (Prettier, ruff), lint (ESLint, ruff), a cyclomatic complexity of at most 15 per function, and secrets (gitleaks), before running `npm test`. `npm run check:quick` skips the end-to-end tests.
 
 ## 3. Design
 

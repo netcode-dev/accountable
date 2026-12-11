@@ -5,27 +5,39 @@ import { useController, type Control, type FieldValues, type Path } from "react-
 // Radix items cannot hold an empty value, so "no choice" has a stand-in
 const NONE = "none";
 
-export default function SelectInput<T extends FieldValues>({ control, name, label, options, onChange }: {
+export default function SelectInput<T extends FieldValues>({
+  control,
+  name,
+  label,
+  options,
+  onChange,
+}: {
   control: Control<T>;
   name: Path<T>;
   label: string;
   options: [value: string | number, label: string][];
   onChange?: (value: string) => void;
 }) {
-  const { field } = useController({ control, name });
+  const {
+    field: { value, onChange: setValue, ref },
+  } = useController({ control, name });
 
   return (
     <Select.Root
-      value={String(field.value) || NONE}
+      value={String(value) || NONE}
       onValueChange={(next) => {
         // Radix reports an empty value while options register inside a form
         if (!next) return;
-        const value = next === NONE ? "" : next;
-        field.onChange(value);
-        onChange?.(value);
+        const chosen = next === NONE ? "" : next;
+        setValue(chosen);
+        onChange?.(chosen);
       }}
     >
-      <Select.Trigger ref={field.ref} className="input flex items-center justify-between gap-2 text-left" aria-label={label}>
+      <Select.Trigger
+        ref={ref}
+        className="input flex items-center justify-between gap-2 text-left"
+        aria-label={label}
+      >
         <span className="truncate">
           <Select.Value />
         </span>

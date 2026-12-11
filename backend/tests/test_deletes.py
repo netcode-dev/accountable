@@ -35,7 +35,7 @@ def test_deleting_a_deal_deletes_its_activities(api):
 
 
 def test_deleting_an_activity_deletes_only_it(api):
-    _, contact, deal = linked(api)
+    _, _, deal = linked(api)
     entry = api.get(f"deals/{deal['id']}")["activities"][0]
     api.delete(f"activities/{entry['id']}")
     api.get(f"deals/{deal['id']}")

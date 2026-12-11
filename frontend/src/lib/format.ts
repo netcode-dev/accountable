@@ -1,6 +1,10 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
 
 export const money = (cents: number) => dollars.format(cents / 100);
 
@@ -30,9 +34,11 @@ export const monthLabel = (month: string) => MONTHS[Number(month.slice(5, 7)) - 
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-export const todayISO = (now = new Date()) => `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+export const todayISO = (now = new Date()) =>
+  `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 
-export const nowLocal = (now = new Date()) => `${todayISO(now)}T${two(now.getHours())}:${two(now.getMinutes())}`;
+export const nowLocal = (now = new Date()) =>
+  `${todayISO(now)}T${two(now.getHours())}:${two(now.getMinutes())}`;
 
 export function longDay(now = new Date()): string {
   const weekday = now.toLocaleDateString("en-GB", { weekday: "long" });

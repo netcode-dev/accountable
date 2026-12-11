@@ -29,7 +29,11 @@ function FollowUp({ activity }: { activity: Activity }) {
 }
 
 // Everything that has happened, newest first
-export default function Timeline({ activities, parent, showDeal }: {
+export default function Timeline({
+  activities,
+  parent,
+  showDeal,
+}: {
   activities: Activity[];
   parent: ActivityParent;
   showDeal?: boolean;
@@ -38,7 +42,9 @@ export default function Timeline({ activities, parent, showDeal }: {
   const [deleting, setDeleting] = useState<Activity>();
   const remove = useRemove("activities");
   const notify = useNotify();
-  const sorted = [...activities].sort((a, b) => b.occurred_at.localeCompare(a.occurred_at) || b.id - a.id);
+  const sorted = [...activities].sort(
+    (a, b) => b.occurred_at.localeCompare(a.occurred_at) || b.id - a.id,
+  );
 
   return (
     <Panel
@@ -90,7 +96,9 @@ export default function Timeline({ activities, parent, showDeal }: {
       </ul>
       {sorted.length === 0 && <Empty>No activity yet</Empty>}
 
-      {form && <ActivityForm activity={form.activity} parent={parent} onClose={() => setForm(undefined)} />}
+      {form && (
+        <ActivityForm activity={form.activity} parent={parent} onClose={() => setForm(undefined)} />
+      )}
       {deleting && (
         <Confirm
           title="Delete this activity?"

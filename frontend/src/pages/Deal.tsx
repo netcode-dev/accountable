@@ -27,18 +27,25 @@ export default function Deal() {
                   ["Stage", <StageBadge stage={deal.stage} />],
                   ["Value", <span className="num">{money(deal.value_cents)}</span>],
                   ["Probability", <span className="num">{deal.probability}%</span>],
-                  ["Expected close date", deal.expected_close_date && formatDate(deal.expected_close_date)],
+                  [
+                    "Expected close date",
+                    deal.expected_close_date && formatDate(deal.expected_close_date),
+                  ],
                   ...closedOn,
                   [
                     "Organization",
                     deal.organization_id && (
-                      <Link className="link" to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link>
+                      <Link className="link" to={`/organizations/${deal.organization_id}`}>
+                        {deal.organization_name}
+                      </Link>
                     ),
                   ],
                   [
                     "Main contact",
                     deal.contact_id && (
-                      <Link className="link" to={`/contacts/${deal.contact_id}`}>{deal.contact_name}</Link>
+                      <Link className="link" to={`/contacts/${deal.contact_id}`}>
+                        {deal.contact_name}
+                      </Link>
                     ),
                   ],
                 ]}

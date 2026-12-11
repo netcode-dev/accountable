@@ -1,4 +1,9 @@
-import { closestCenter, closestCorners, pointerWithin, type CollisionDetection } from "@dnd-kit/core";
+import {
+  closestCenter,
+  closestCorners,
+  pointerWithin,
+  type CollisionDetection,
+} from "@dnd-kit/core";
 import { STAGES } from "../../lib/stages";
 
 const isColumn = (id: unknown) => STAGES.some((s) => s.key === id);

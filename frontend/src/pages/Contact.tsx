@@ -33,7 +33,11 @@ export default function Contact() {
             />
             <div className="flex flex-col gap-4">
               <DealList deals={contact.deals} />
-              <Timeline activities={contact.activities} parent={{ contact_id: contact.id }} showDeal />
+              <Timeline
+                activities={contact.activities}
+                parent={{ contact_id: contact.id }}
+                showDeal
+              />
             </div>
           </div>
         </>
