@@ -1,12 +1,20 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-This spec turns `docs/intent.md` into requirements and a design. The stack is set in `docs/TECH_STACK.md`, and the look in the brand skill (`.claude/skills/brand`).
+This spec describes Accountable as it stands today: what it does and how it is built. It is the authority on the product. Each change updates it to match. The stack is set in `docs/TECH_STACK.md`, and the look in the brand skill (`.claude/skills/brand`).
 
-## 1. Scope
+## 1. Product
 
-A sales CRM for one person, running on their own computer, designed for a laptop or desktop screen in light mode.
+### 1.1 Problem
 
-Not in the MVP: sign-in or several users, dark mode, phone layouts, AI features, email, calendar or phone integrations, other currencies, reports beyond the dashboard, tags or custom fields, changing the pipeline stages, import or export.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+### 1.2 What Accountable is
+
+A business management system: a sales CRM that is meant to grow into a full Business OS, including ERP. Today it is a complete sales CRM for one salesperson, running on their own computer, designed for a laptop or desktop screen in light mode. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline.
+
+### 1.3 Not included
+
+Sign-in or several users, a record of who did what, access from other computers, dark mode, phone layouts, AI features, email, calendar or phone integrations, other currencies, reports beyond the dashboard, tags or custom fields, changing the pipeline stages, import or export.
 
 ## 2. Requirements
 
@@ -40,6 +48,7 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **D4** A deal is **late** when it is open and its expected close date is before today. Late deals stand out in tables and on pipeline cards.
 - **D5** A stage change, from the board or a form, adds a timeline entry such as "Moved from Proposal to Negotiation". Creating a deal or reordering within a column adds none.
 - **D6** Expected revenue is value × probability. Totals are summed first and rounded for display.
+- **D7** An activity belongs to a contact or a deal, never both. Stage change entries cannot be edited or deleted.
 
 ### 2.3 Tables (Organizations, Contacts, Deals)
 
@@ -60,7 +69,8 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **R1** Organization: details, contacts, deals.
 - **R2** Contact: details, organization, deals, timeline.
 - **R3** Deal: details, organization, main contact, timeline.
-- **R4** Timelines are newest first. Activities can be logged, edited, deleted and marked done from them.
+- **R4** A contact's timeline also shows activities from deals where they are the main contact, labelled with the deal name.
+- **R5** Timelines are newest first. Activities can be logged, edited, deleted and marked done from them.
 
 ### 2.5 Pipeline
 
@@ -77,13 +87,13 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **H3** Sales funnel: each stage from New to Won totals the value of open and won deals at that stage or beyond. Lost deals are left out.
 - **H4** Recent activity, including stage changes.
 - **H5** Follow-ups not yet done, split into overdue (before today) and upcoming (today or later).
-- **H6** At least one line chart, one bar chart and one pipeline visual.
+- **H6** At least one line chart, one bar chart and one pipeline visual. Charts cover the last 12 months including this one.
 - **H7** Closing soon: the six open deals with the earliest expected close dates, so late ones come first. Deals with no close date are left out.
 
 ### 2.7 Running the app
 
 - **N1** `npm run dev` starts everything on Mac, Linux and Windows. `npm install` is the one-time setup.
-- **N2** The app needs no internet connection once installed.
+- **N2** The app needs no internet connection once installed. The API answers only requests addressed to `localhost` or `127.0.0.1`.
 - **N3** Changes survive refresh and restart.
 - **N4** `npm run seed` resets to the sample data.
 - **N5** `npm test` runs all tests, using its own database, and fails if any test fails.
@@ -182,7 +192,7 @@ All tables have an integer `id` and `created_at`. Dates and times are the comput
 
 ### 3.5 Screens
 
-The agreed layout of the dashboard and pipeline is mockup D: `docs/mockups/d-dashboard.html` and `docs/mockups/d-pipeline.html`.
+The dashboard and pipeline follow mockup D: `docs/mockups/d-dashboard.html` and `docs/mockups/d-pipeline.html`.
 
 A fixed left sidebar links to the five sections. Adding and editing happen in a dialog over the current page.
 
@@ -196,14 +206,15 @@ A fixed left sidebar links to the five sections. Adding and editing happen in a 
 
 **Dashboard**, top to bottom:
 
-1. Four figures: open pipeline, expected revenue, revenue won this month, deals won this month.
-2. Line chart of revenue won, and bar chart of deals won, over the last 12 months including this one.
-3. Sales funnel (centered bars with the value at each stage) beside Closing soon, half the width each. Closing soon shows name, organization, stage, close date, value and the "Late" label.
-4. Follow-ups (overdue first, each with a "Mark done" button) beside the 10 latest activities.
+1. Header with the date in a tagline ("Here is how sales are going.") and an "Add deal" button.
+2. Four figures: open pipeline with the open deal count, expected revenue, revenue won this month and deals won this month, each with last month's figure.
+3. Line chart of revenue won, and bar chart of deals won, over the last 12 months including this one.
+4. Sales funnel (centered bars with the value at each stage) beside Closing soon, half the width each. Closing soon shows name, organization, stage, close date, value and the "Late" label.
+5. Follow-ups (overdue first, each with a "Mark done" button) beside the 10 latest activities.
 
 **Record pages** show details in a panel on the left and linked records and the timeline on the right, with a "Log activity" button.
 
-**Pipeline**: board totals and an add button in a Midnight panel at the top right, then the split bar across the full width. Each column is a white panel with its stage name in a colored pill, an add button, value in large short form (`$178k`), deal count and expected revenue. Cards show deal name, organization, value, probability and close date. New cards go to the top of their column. A move shows at once and is undone with a notice if saving fails. On a laptop the board scrolls sideways and long columns scroll.
+**Pipeline**: a header with the tagline "Every open deal, stage by stage.", board totals and an add button in a Midnight panel at the top right, then the split bar across the full width. Each column is a white panel with its stage name in a colored pill, an add button, value in large short form (`$178k`), deal count and expected revenue. Cards show deal name, organization, value, probability and close date. New cards go to the top of their column. A move shows at once and is undone with a notice if saving fails. On a laptop the board scrolls sideways and long columns scroll.
 
 Every list has a short empty state, such as "No follow-ups due".
 
@@ -229,7 +240,9 @@ Stage colors, used on the board, tables and funnel:
 | --- | --- | --- | --- | --- | --- |
 | Sea Green | Marigold | Coral `#F78C6B` | Cerulean | Violet `#7B5EA7`, white text | grey `#8A9BA2` |
 
-- Instrument Sans for headings and body, Instrument Serif for the dashboard tagline, JetBrains Mono for numbers.
+Violet is an addition to the brand colors, so Raspberry stays reserved for alerts.
+
+- Instrument Sans for headings and body, Instrument Serif for page taglines, JetBrains Mono for numbers.
 - Stage order, colors and usual probabilities are defined once in the frontend, in `lib/stages.ts`.
 - Money reads as `$12,500`. Dates read as `10 Dec 2026`.
 - A late deal has a "Late" label as well as color.
@@ -254,28 +267,3 @@ Created when the database is new, and by `npm run seed`. All dates are relative 
 | Playwright (`e2e/`, installed Chrome) | start on the dashboard, add, edit and delete each record, drag a card and refresh, log and complete a follow-up, no console errors |
 
 Playwright starts the app on its own ports with a freshly seeded test database.
-
-## 5. Done when
-
-The success criteria in `docs/intent.md` are met:
-
-| Criterion | Covered by |
-| --- | --- |
-| 1 Start and see sample data | N1, 3.7 |
-| 2 Add, search, sort, edit, delete, keep | T1, T4, N3, N4 |
-| 3 Status filter and linked records | T3, R1 to R3 |
-| 4 Pipeline | D1, D4, P1 to P5 |
-| 5 Activities and follow-ups | D5, R4, H5 |
-| 6 Dashboard figures | H1 to H5, H7, D6 |
-| 7 Look | H6, 3.6 |
-| 8 Browser walkthrough with screenshots, then owner approval | done by the building agent, then the owner |
-
-## 6. Agreed choices
-
-These settle points the intent leaves open:
-
-1. A contact's timeline also shows activities from deals where they are the main contact, labelled with the deal name.
-2. Stage change entries cannot be edited or deleted.
-3. An activity belongs to a contact or a deal, never both.
-4. Won uses Violet, an addition to the brand colors, so Raspberry is kept for alerts.
-5. The dashboard covers the last 12 months.

@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-Builds what `docs/spec.md` describes, for the intent in `docs/intent.md`. Codes such as D1 or P2 are spec requirements.
+Builds what `docs/spec.md` describes, for the intent in `docs/changes/mvp/intent.md`. Codes such as D1 or P2 are spec requirements.
 
 ## Files that change
 

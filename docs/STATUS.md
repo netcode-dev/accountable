@@ -1,6 +1,6 @@
 # Status
 
-The MVP is built as `docs/plan.md` sets out, phases 1 to 7 and the agent's part of phase 8. `npm test` passes. The dashboard and pipeline have been compared with mockup D in the browser and matched to it. What is left is the owner's human verification at the end of the plan.
+The MVP is built as `docs/changes/mvp/plan.md` sets out, phases 1 to 7 and the agent's part of phase 8. `npm test` passes. The dashboard and pipeline have been compared with mockup D in the browser and matched to it. What is left is the owner's human verification at the end of the plan.
 
 ## Run the app
 
@@ -18,6 +18,7 @@ Data is kept in `data/accountable.db`. Schema changes are new Alembic revisions:
 
 - With 500 deals the board is usable but dragging is less smooth.
 - Mac and Linux are untested.
+- Docs are organized for further changes: `docs/spec.md` describes the whole product, and each change has its own `docs/changes/<branch name>/` folder.
 
 ## Review findings
 
