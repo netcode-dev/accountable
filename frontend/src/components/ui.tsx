@@ -23,7 +23,7 @@ export function Panel({ title, hint, children, className = "" }: {
 }) {
   return (
     <section className={`panel ${className}`} aria-label={title}>
-      <header className="mb-3 flex items-center justify-between gap-3">
+      <header className="mb-3.5 flex items-center justify-between gap-3">
         <h2>{title}</h2>
         {hint && <span className="hint">{hint}</span>}
       </header>
@@ -65,5 +65,5 @@ const KIND_STYLES: Record<ActivityType, string> = {
 };
 
 export const KindBadge = ({ type }: { type: ActivityType }) => (
-  <span className={`badge w-24 shrink-0 text-center ${KIND_STYLES[type]}`}>{ACTIVITY_TYPES[type]}</span>
+  <span className={`badge w-23 shrink-0 text-center ${KIND_STYLES[type]}`}>{ACTIVITY_TYPES[type]}</span>
 );

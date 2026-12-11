@@ -13,7 +13,7 @@ export const CardBody = memo(function CardBody({ deal }: { deal: Deal }) {
   const late = isLate(deal);
   const date = closeDate(deal);
   return (
-    <div className={`rounded-xl p-2.5 ${late ? "bg-late" : "bg-page"}`}>
+    <div className={`rounded-[11px] p-[11px] ${late ? "bg-late" : "bg-page"}`}>
       {/* A button, so that finishing a drag never follows a link */}
       <button className="block text-left text-[13px] font-semibold hover:underline" onClick={() => navigate(`/deals/${deal.id}`)}>
         {deal.name}

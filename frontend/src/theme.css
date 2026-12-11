@@ -19,11 +19,15 @@
   --font-sans: "Instrument Sans Variable", sans-serif;
   --font-serif: "Instrument Serif", serif;
   --font-mono: "JetBrains Mono Variable", monospace;
+
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
 }
 
 @layer base {
   body {
     @apply bg-page text-midnight font-sans text-sm antialiased;
+    line-height: normal;
   }
 
   h1 {
@@ -46,7 +50,7 @@
 
 @layer components {
   .panel {
-    @apply min-w-0 rounded-2xl bg-white px-5 py-4;
+    @apply min-w-0 rounded-2xl bg-white px-5 py-4.5;
   }
 
   .btn {
@@ -78,7 +82,7 @@
   }
 
   .badge {
-    @apply inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap;
+    @apply inline-block rounded-full px-[9px] py-[3px] text-[11px] font-bold whitespace-nowrap;
   }
 
   .num {

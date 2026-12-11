@@ -15,20 +15,20 @@ function Figure({ label, value, note }: { label: string; value: string; note: st
   return (
     <section className="panel" aria-label={label}>
       <h2 className="hint font-normal">{label}</h2>
-      <p className="num my-1.5 text-[27px] font-semibold">{value}</p>
+      <p className="num my-1.5 text-[27px] font-bold">{value}</p>
       <p className="hint">{note}</p>
     </section>
   );
 }
 
 // Who an activity is with, linked to that record
-function Subject({ activity }: { activity: Activity }) {
+function Subject({ activity, organization = true }: { activity: Activity; organization?: boolean }) {
   const to = activity.deal_id ? `/deals/${activity.deal_id}` : `/contacts/${activity.contact_id}`;
   const name = activity.deal_id ? activity.deal_name : activity.contact_name;
   return (
-    <p className="hint text-xs">
+    <p className="hint text-xs leading-[17.5px]">
       <Link className="hover:underline" to={to}>{name}</Link>
-      {activity.organization_name && ` · ${activity.organization_name}`}
+      {organization && activity.organization_name && ` · ${activity.organization_name}`}
     </p>
   );
 }
@@ -36,9 +36,9 @@ function Subject({ activity }: { activity: Activity }) {
 function Funnel({ funnel }: { funnel: Figures["funnel"] }) {
   const widest = Math.max(1, ...funnel.map((f) => f.value_cents));
   return (
-    <ul className="flex flex-col gap-1">
+    <ul className="flex flex-col gap-[3px]">
       {funnel.map(({ stage, value_cents }) => (
-        <li key={stage} className="grid grid-cols-[82px_1fr_90px] items-center gap-2.5">
+        <li key={stage} className="grid grid-cols-[82px_1fr_78px] items-center gap-2.5">
           <span>{stageInfo(stage).label}</span>
           <i
             className="mx-auto block h-8.5 rounded-md"
@@ -60,7 +60,7 @@ function ClosingSoon({ deals }: { deals: Figures["closing_soon"] }) {
           <i className="size-2.5 flex-none rounded-full" style={{ background: stageInfo(deal.stage).color }} />
           <div className="min-w-0 flex-1">
             <Link className="link block text-[13.5px]" to={`/deals/${deal.id}`}>{deal.name}</Link>
-            <p className="hint text-xs">
+            <p className="hint text-xs leading-[17.5px]">
               {[deal.organization_name, stageInfo(deal.stage).label].filter(Boolean).join(" · ")}
             </p>
           </div>
@@ -144,7 +144,7 @@ export function DashboardView({ figures }: { figures: Figures }) {
                 <KindBadge type={a.type} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-semibold break-words">{a.description}</p>
-                  <Subject activity={a} />
+                  <Subject activity={a} organization={Boolean(a.deal_id)} />
                 </div>
                 <span className="num hint text-[11.5px] whitespace-nowrap">{shortDate(a.occurred_at)}</span>
               </li>

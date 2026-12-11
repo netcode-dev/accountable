@@ -15,18 +15,18 @@ export default function Column({ stage, deals, onAdd }: { stage: StageInfo; deal
     <section
       ref={setNodeRef}
       aria-label={`${stage.label} column`}
-      className="flex h-[calc(100vh-232px)] min-h-96 min-w-0 flex-col gap-2 rounded-2xl bg-white p-2.5"
+      className="flex h-[calc(100vh-224px)] min-h-96 min-w-0 flex-col gap-2 rounded-2xl bg-white p-2.5"
     >
       <header className="flex items-center justify-between">
-        <h2 className="badge px-3 py-1 text-[12.5px]" style={{ background: stage.color, color: stage.ink }}>
+        <h2 className="badge px-3 py-[5px] text-[12.5px]" style={{ background: stage.color, color: stage.ink }}>
           {stage.label}
         </h2>
         <button className="btn-quiet flex size-6.5 items-center justify-center rounded-lg" aria-label={`Add deal to ${stage.label}`} onClick={onAdd}>
           <Plus className="size-4" aria-hidden />
         </button>
       </header>
-      <div className="px-0.5">
-        <p className="num text-[28px] font-semibold tracking-tight">{shortMoney(value)}</p>
+      <div className="px-0.5 pt-0.5 pb-1">
+        <p className="num text-[28px] font-bold tracking-[-0.03em]">{shortMoney(value)}</p>
         <p className="hint text-[11.5px]">{count === 1 ? "1 deal" : `${count} deals`}</p>
         <p className="num hint text-[11.5px]">Expected {money(expected)}</p>
       </div>

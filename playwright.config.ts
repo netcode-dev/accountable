@@ -10,6 +10,7 @@ const env = {
 
 export default defineConfig({
   testDir: "e2e",
+  forbidOnly: true,
   // One database is shared, so tests run one at a time
   workers: 1,
   use: {
@@ -27,7 +28,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: "npm run dev -w frontend",
+      // Vite allows a second server so the tests run while the app is open
+      command: "npm run dev -w frontend -- --bypass-lock",
       url: `http://127.0.0.1:${env.WEB_PORT}`,
       env,
       reuseExistingServer: false,

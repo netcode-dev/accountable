@@ -76,7 +76,7 @@ export default function Board({ deals, onMove, onAdd }: {
 
   return (
     <>
-      <header className="mb-4 flex items-end justify-between gap-5">
+      <header className="mb-5 flex items-end justify-between gap-5">
         <div>
           <h1>Pipeline</h1>
           <p className="text-slate font-serif text-[19px] italic">Every open deal, stage by stage.</p>
@@ -94,19 +94,19 @@ export default function Board({ deals, onMove, onAdd }: {
         </div>
       </header>
 
-      <section className="panel mb-3" aria-label="Open value by stage">
+      <section className="panel mb-3 px-4.5! py-3!" aria-label="Open value by stage">
         <div className="flex items-center justify-between gap-3">
           <h2>Open value by stage</h2>
-          <ul className="flex flex-wrap gap-4 text-xs">
+          <ul className="flex flex-wrap gap-4.5 text-xs">
             {shares.map(({ stage, percent }) => (
-              <li key={stage.key} className="flex items-center gap-1.5">
+              <li key={stage.key} className="flex items-center gap-1">
                 <i className="size-2.5 rounded-full" style={{ background: stage.color }} />
                 {stage.label} <b className="num">{percent}%</b>
               </li>
             ))}
           </ul>
         </div>
-        <div className="bg-page mt-2 flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+        <div className="bg-page mt-[9px] flex h-3.5 gap-0.5 overflow-hidden rounded-full" aria-hidden>
           {shares.map(({ stage, value }) => value > 0 && <i key={stage.key} style={{ flex: value, background: stage.color }} />)}
         </div>
       </section>
@@ -124,7 +124,8 @@ export default function Board({ deals, onMove, onAdd }: {
             <Column key={stage.key} stage={stage} deals={columnDeals(shown, stage.key)} onAdd={() => onAdd(stage.key)} />
           ))}
         </div>
-        <DragOverlay>{active && <CardBody deal={active} />}</DragOverlay>
+        {/* The floating copy never blocks the next grab, even while it settles */}
+        <DragOverlay className="pointer-events-none">{active && <CardBody deal={active} />}</DragOverlay>
       </DndContext>
     </>
   );
