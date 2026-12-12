@@ -77,3 +77,6 @@ Thumbs.db
 logs/
 *.log
 tmp/
+
+# Stop hook state
+.claude/.last-check-pass

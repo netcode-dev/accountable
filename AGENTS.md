@@ -14,6 +14,8 @@ Read only the folder for the current branch's change. The other folders are hist
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
+
 ## Testing
 
 Run `npm run check` before calling a piece of work finished. It runs formatting, lint and complexity checks, a gitleaks secret scan and type checks (tsc and ty), then `npm test`: pytest and Vitest with at least 80% coverage, and the Playwright end-to-end tests (needs Chrome). It stops at the first step that fails and exits non-zero.
