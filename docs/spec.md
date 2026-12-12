@@ -10,11 +10,11 @@ A small business keeps track of its customers and sales in spreadsheets, inboxes
 
 ### 1.2 What Accountable is
 
-A business management system: a sales CRM that is meant to grow into a full Business OS, including ERP. Today it is a complete sales CRM for one salesperson, running on their own computer, designed for a laptop or desktop screen in light mode. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline.
+A business management system: a sales CRM that is meant to grow into a full Business OS, including ERP. Today it is a complete sales CRM for one salesperson, running on their own computer, designed for a laptop or desktop screen. It has five sections: Dashboard, Organizations, Contacts, Deals and Pipeline. It has a light mode, which is the default, and a dark mode.
 
 ### 1.3 Not included
 
-Sign-in or several users, a record of who did what, access from other computers, dark mode, phone layouts, AI features, email, calendar or phone integrations, other currencies, reports beyond the dashboard, tags or custom fields, changing the pipeline stages, import or export.
+Sign-in or several users, a record of who did what, access from other computers, following the device's dark mode setting, phone layouts, AI features, email, calendar or phone integrations, other currencies, reports beyond the dashboard, tags or custom fields, changing the pipeline stages, import or export.
 
 ## 2. Requirements
 
@@ -99,6 +99,14 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **N5** `npm test` runs all tests, using its own database, and fails if any test fails or unit test coverage is below 80%.
 - **N6** `npm run check` also checks formatting (Prettier, ruff), lint (ESLint, ruff), a cyclomatic complexity of at most 15 per function, and secrets (gitleaks), before running `npm test`. `npm run check:quick` skips the end-to-end tests.
 
+### 2.8 Light and dark mode
+
+- **M1** A "Dark mode" toggle at the bottom of the sidebar switches modes on every page. The change shows at once.
+- **M2** Light mode is the default, whatever the device's own setting.
+- **M3** The choice is remembered in the browser, across reloads and restarts. A page opened in dark mode does not flash light first.
+- **M4** The whole app follows the mode, including charts, tooltips, dialogs, dropdowns, notices and empty states.
+- **M5** All text in dark mode meets WCAG AA contrast: 4.5:1 for normal text and 3:1 for large text, including text on colored fills.
+
 ## 3. Design
 
 ### 3.1 Architecture
@@ -128,7 +136,7 @@ frontend/
     lib/                formats, stages and other shared logic
     components/         table, dialogs, forms, timeline, layout
     pages/              one per route
-    theme.css           brand tokens
+    theme.css           brand tokens for both modes
 e2e/
 data/accountable.db     created on first start, ignored by git
 ```
@@ -168,6 +176,7 @@ All tables have an integer `id` and `created_at`. Dates and times are the comput
 - Unlinking and deleting linked records is done in `services/`, in one transaction.
 - The database path comes from `ACCOUNTABLE_DB`, defaulting to `data/accountable.db`.
 - Schema changes are Alembic migrations, applied at startup, so existing data is kept.
+- The light or dark choice is kept in the browser's `localStorage`, not in the database, so `npm run seed` leaves it alone.
 
 ### 3.4 API
 
@@ -195,7 +204,7 @@ All tables have an integer `id` and `created_at`. Dates and times are the comput
 
 The dashboard and pipeline follow mockup D: `docs/mockups/d-dashboard.html` and `docs/mockups/d-pipeline.html`.
 
-A fixed left sidebar links to the five sections. Adding and editing happen in a dialog over the current page.
+A fixed left sidebar links to the five sections, with the "Dark mode" toggle at its bottom. Adding and editing happen in a dialog over the current page.
 
 | Route | Screen |
 | --- | --- |
@@ -221,25 +230,41 @@ Every list has a short empty state, such as "No follow-ups due".
 
 ### 3.6 Look and feel
 
-Brand tokens in `theme.css`:
+Brand tokens in `theme.css`. Every color is a token there with a value for each mode, and components do not set their own mode overrides.
 
-| Use | Value |
-| --- | --- |
-| Page background | `#F0F4F5` |
-| Panels and cards | white, rounded, no outline |
-| Text | Midnight `#073B4C` |
-| Sidebar | Midnight with Sea Mist `#CDD8DB` text |
-| Primary buttons | Sea Green `#06D6A0`, Midnight text |
-| Secondary actions | Marigold `#FFC145`, Midnight text |
-| Delete and "Late" | Raspberry `#EF476F`, white bold text |
-| Information notices | Cerulean `#118AB2`, white text |
-| Green and amber text | darkened to `#04795A` and `#8A5A00` |
+| Use | Light | Dark |
+| --- | --- | --- |
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels, cards in them, dialogs | white, rounded, no outline | black `#000000`, rounded, no outline |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Muted text | `#4B6A76` | `#8FA9B3` |
+| Input, pipeline card and table stripe fills | page color | page color |
+| Dropdown menus | white | `#04232E` |
+| Hover fill | Sea Mist, or page color in menus | `#0B3545` |
+| Chart gridlines | `#E3EAEC` | `#12323D` |
+| Sidebar | Midnight with Sea Mist text | same as light |
+| Primary buttons | Sea Green `#06D6A0`, Midnight text | same as light |
+| Secondary actions | Marigold `#FFC145`, Midnight text | same as light |
+| Delete and "Late" | Raspberry `#EF476F`, white bold text | Raspberry, black bold text |
+| Information notices | Cerulean `#118AB2`, white text | Cerulean, black text |
+| Selected filter | Midnight, white text | Sea Mist, Midnight text |
+| Green text | `#04795A` | Sea Green `#06D6A0` |
+| Amber text | `#8A5A00` | Marigold `#FFC145` |
+| Late card and delete hover tint | `#FDE5EB` | `#3D0F1B` |
+| Lead and note tint | `#FFF0CF` | `#3A2C05` |
+| Qualified and email tint | `#DCEFF5` | `#0B3545` |
+| Customer and call tint | `#D3F8EE` | `#04382B` |
 
 Stage colors, used on the board, tables and funnel:
 
-| New | Qualified | Proposal | Negotiation | Won | Lost |
-| --- | --- | --- | --- | --- | --- |
-| Sea Green | Marigold | Coral `#F78C6B` | Cerulean | Violet `#7B5EA7`, white text | grey `#8A9BA2` |
+| Stage | Fill | Text in light | Text in dark |
+| --- | --- | --- | --- |
+| New | Sea Green | Midnight | Midnight |
+| Qualified | Marigold | Midnight | Midnight |
+| Proposal | Coral `#F78C6B` | Midnight | Midnight |
+| Negotiation | Cerulean | white | black |
+| Won | Violet `#7B5EA7` | white | white |
+| Lost | grey `#8A9BA2` | Midnight | black |
 
 Violet is an addition to the brand colors, so Raspberry stays reserved for alerts.
 
@@ -265,6 +290,6 @@ Created when the database is new, and by `npm run seed`. All dates are relative 
 | --- | --- |
 | pytest | deal rules, move and reorder, delete effects, dashboard and funnel figures, validation |
 | Vitest | money and date formats, board totals, late flag, table search and filter, forms |
-| Playwright (`e2e/`, installed Chrome) | start on the dashboard, add, edit and delete each record, drag a card and refresh, log and complete a follow-up, no console errors |
+| Playwright (`e2e/`, installed Chrome) | start on the dashboard, add, edit and delete each record, drag a card and refresh, log and complete a follow-up, switch to dark mode and reload, no console errors |
 
 Playwright starts the app on its own ports with a freshly seeded test database.

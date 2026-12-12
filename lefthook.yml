@@ -15,9 +15,16 @@ pre-commit:
             glob: "*.py"
             run: uv run --no-sync ruff format {staged_files}
             stage_fixed: true
+    # Lint and types are skipped for docs-only commits
     - name: lint
+      exclude: &docs
+        - "*.md"
+        - "*.txt"
+        - "LICENSE"
+        - "docs/**"
       run: npm run check:lint
     - name: types
+      exclude: *docs
       run: npm run test:types
     - name: secrets
       run: gitleaks git --pre-commit --staged --no-banner --redact
