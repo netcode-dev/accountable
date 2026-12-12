@@ -11,6 +11,8 @@ const env = {
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: true,
+  // CI keeps an HTML report to download when a run fails
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   // One database is shared, so tests run one at a time
   workers: 1,
   use: {
