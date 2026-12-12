@@ -73,7 +73,7 @@ export default function Contacts() {
                 {FILTERS.map(([value, label]) => (
                   <button
                     key={value}
-                    className={`rounded-md px-3 py-1 font-semibold ${status === value ? "bg-midnight text-white" : ""}`}
+                    className={`rounded-md px-3 py-1 font-semibold ${status === value ? "bg-selected text-selected-ink" : ""}`}
                     aria-pressed={status === value}
                     onClick={() => setStatus(value)}
                   >

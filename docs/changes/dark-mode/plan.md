@@ -11,8 +11,8 @@ Builds section 2.8 (M1 to M5) and 3.6 of `docs/spec.md`, for the intent in `docs
 | New token | Used for | Light | Dark |
 | --- | --- | --- | --- |
 | `ink` | page and panel text | `#073B4C` | `#CDD8DB` |
-| `panel` | panels, columns, dialogs | white | `#000000` |
-| `menu` | dropdown, chart tooltip | white | `#04232E` |
+| `panel` | panels, columns, dialogs, chart tooltip | white | `#000000` |
+| `menu` | dropdown | white | `#04232E` |
 | `hover` | hover on quiet and icon buttons | `#CDD8DB` | `#0B3545` |
 | `menu-hover` | menu highlight, bar chart cursor | `#F0F4F5` | `#0B3545` |
 | `grid` | chart gridlines | `#E3EAEC` | `#12323D` |

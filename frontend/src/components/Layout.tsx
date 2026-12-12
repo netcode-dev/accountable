@@ -1,5 +1,6 @@
 import { Building2, DollarSign, Kanban, LayoutDashboard, User } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
+import ThemeToggle from "./ThemeToggle";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -13,7 +14,7 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen">
       <aside className="bg-midnight text-mist w-54 flex-none">
-        <div className="sticky top-0 px-3 py-5.5">
+        <div className="sticky top-0 flex h-screen flex-col px-3 py-5.5">
           <p className="px-2.5 pb-6.5 text-[19px] font-bold text-white">Accountable</p>
           <nav className="flex flex-col gap-1">
             {SECTIONS.map(({ to, label, icon: Icon }) => (
@@ -30,6 +31,9 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
+          <div className="mt-auto">
+            <ThemeToggle />
+          </div>
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-7 py-6.5">

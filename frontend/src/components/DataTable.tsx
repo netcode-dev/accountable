@@ -111,7 +111,7 @@ export default function DataTable<T>({
               ))}
               <td className="rounded-r-lg px-2 py-1 text-right whitespace-nowrap">
                 <button
-                  className="hover:bg-mist rounded-md p-1.5"
+                  className="hover:bg-hover rounded-md p-1.5"
                   aria-label={`Edit ${rowName(row.original)}`}
                   title="Edit"
                   onClick={() => onEdit(row.original)}

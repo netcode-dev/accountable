@@ -73,7 +73,7 @@ export default function Timeline({
               {activity.type !== "stage_change" && (
                 <>
                   <button
-                    className="hover:bg-mist rounded-md p-1"
+                    className="hover:bg-hover rounded-md p-1"
                     aria-label={`Edit ${activity.description}`}
                     title="Edit"
                     onClick={() => setForm({ activity })}

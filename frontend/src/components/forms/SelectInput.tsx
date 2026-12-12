@@ -47,14 +47,14 @@ export default function SelectInput<T extends FieldValues>({
         <Select.Content
           position="popper"
           sideOffset={4}
-          className="z-50 max-h-72 w-(--radix-select-trigger-width) overflow-hidden rounded-lg bg-white shadow-lg"
+          className="z-50 max-h-72 w-(--radix-select-trigger-width) overflow-hidden rounded-lg bg-menu shadow-lg"
         >
           <Select.Viewport className="p-1">
             {options.map(([value, text]) => (
               <Select.Item
                 key={value}
                 value={String(value) || NONE}
-                className="data-highlighted:bg-page flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 outline-none"
+                className="data-highlighted:bg-menu-hover flex cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 outline-none"
               >
                 <Select.ItemText>{text}</Select.ItemText>
                 <Select.ItemIndicator>

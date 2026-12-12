@@ -8,16 +8,46 @@ export interface StageInfo {
   ink: string;
 }
 
-const dark = "#073b4c";
+const midnight = "var(--color-midnight)";
 
 // Stages in pipeline order, with their usual probabilities
 export const STAGES: StageInfo[] = [
-  { key: "new", label: "New", probability: 10, color: "#06d6a0", ink: dark },
-  { key: "qualified", label: "Qualified", probability: 25, color: "#ffc145", ink: dark },
-  { key: "proposal", label: "Proposal", probability: 50, color: "#f78c6b", ink: dark },
-  { key: "negotiation", label: "Negotiation", probability: 75, color: "#118ab2", ink: "#ffffff" },
-  { key: "won", label: "Won", probability: 100, color: "#7b5ea7", ink: "#ffffff" },
-  { key: "lost", label: "Lost", probability: 0, color: "#8a9ba2", ink: dark },
+  { key: "new", label: "New", probability: 10, color: "var(--color-sea)", ink: midnight },
+  {
+    key: "qualified",
+    label: "Qualified",
+    probability: 25,
+    color: "var(--color-marigold)",
+    ink: midnight,
+  },
+  {
+    key: "proposal",
+    label: "Proposal",
+    probability: 50,
+    color: "var(--color-coral)",
+    ink: midnight,
+  },
+  {
+    key: "negotiation",
+    label: "Negotiation",
+    probability: 75,
+    color: "var(--color-cerulean)",
+    ink: "var(--color-on-cerulean)",
+  },
+  {
+    key: "won",
+    label: "Won",
+    probability: 100,
+    color: "var(--color-violet)",
+    ink: "var(--color-white)",
+  },
+  {
+    key: "lost",
+    label: "Lost",
+    probability: 0,
+    color: "var(--color-lost)",
+    ink: "var(--color-on-lost)",
+  },
 ];
 
 export const stageInfo = (stage: Stage) => STAGES.find((s) => s.key === stage)!;

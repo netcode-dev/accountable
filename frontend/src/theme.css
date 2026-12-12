@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@theme {
+/* Static, as some variables are read only from TypeScript */
+@theme static {
   --color-page: #f0f4f5;
   --color-midnight: #073b4c;
   --color-mist: #cdd8db;
@@ -16,6 +17,23 @@
   --color-amber-ink: #8a5a00;
   --color-late: #fde5eb;
 
+  /* Surfaces and text that differ between modes */
+  --color-ink: #073b4c;
+  --color-panel: #ffffff;
+  --color-menu: #ffffff;
+  --color-hover: #cdd8db;
+  --color-menu-hover: #f0f4f5;
+  --color-grid: #e3eaec;
+  --color-tooltip-edge: #cccccc;
+  --color-selected: #073b4c;
+  --color-selected-ink: #ffffff;
+  --color-on-raspberry: #ffffff;
+  --color-on-cerulean: #ffffff;
+  --color-on-lost: #073b4c;
+  --color-tint-amber: #fff0cf;
+  --color-tint-blue: #dceff5;
+  --color-tint-green: #d3f8ee;
+
   --font-sans: "Instrument Sans Variable", sans-serif;
   --font-serif: "Instrument Serif", serif;
   --font-mono: "JetBrains Mono Variable", monospace;
@@ -24,9 +42,34 @@
   --text-sm--line-height: normal;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-ink: #cdd8db;
+  --color-slate: #8fa9b3;
+  --color-panel: #000000;
+  --color-menu: #04232e;
+  --color-hover: #0b3545;
+  --color-menu-hover: #0b3545;
+  --color-grid: #12323d;
+  --color-tooltip-edge: #12323d;
+  --color-selected: #cdd8db;
+  --color-selected-ink: #073b4c;
+  --color-on-raspberry: #000000;
+  --color-on-cerulean: #000000;
+  --color-on-lost: #000000;
+  --color-sea-ink: #06d6a0;
+  --color-amber-ink: #ffc145;
+  --color-late: #3d0f1b;
+  --color-tint-amber: #3a2c05;
+  --color-tint-blue: #0b3545;
+  --color-tint-green: #04382b;
+}
+
 @layer base {
   body {
-    @apply bg-page text-midnight font-sans text-sm antialiased;
+    @apply bg-page text-ink font-sans text-sm antialiased;
     line-height: normal;
   }
 
@@ -50,7 +93,7 @@
 
 @layer components {
   .panel {
-    @apply min-w-0 rounded-2xl bg-white px-5 py-4.5;
+    @apply bg-panel min-w-0 rounded-2xl px-5 py-4.5;
   }
 
   .btn {
@@ -66,11 +109,11 @@
   }
 
   .btn-danger {
-    @apply bg-raspberry font-bold text-white hover:brightness-95;
+    @apply bg-raspberry text-on-raspberry font-bold hover:brightness-95;
   }
 
   .btn-quiet {
-    @apply bg-page text-midnight hover:bg-mist;
+    @apply bg-page text-ink hover:bg-hover;
   }
 
   .btn-small {

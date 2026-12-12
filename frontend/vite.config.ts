@@ -17,6 +17,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: "./src/test/setup.ts",
+    // The contrast test reads the theme as text, which Vitest otherwise empties
+    css: { include: /theme\.css/ },
     coverage: {
       provider: "v8",
       include: ["src/**"],

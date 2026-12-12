@@ -23,7 +23,7 @@ export default function Column({
     <section
       ref={setNodeRef}
       aria-label={`${stage.label} column`}
-      className="flex h-[calc(100vh-224px)] min-h-96 min-w-0 flex-col gap-2 rounded-2xl bg-white p-2.5"
+      className="flex h-[calc(100vh-224px)] min-h-96 min-w-0 flex-col gap-2 rounded-2xl bg-panel p-2.5"
     >
       <header className="flex items-center justify-between">
         <h2

@@ -2,6 +2,10 @@
 
 The MVP is built as `docs/changes/mvp/plan.md` sets out, phases 1 to 7 and the agent's part of phase 8. `npm test` passes. The dashboard and pipeline have been compared with mockup D in the browser and matched to it. What is left is the owner's human verification at the end of the plan.
 
+## Dark mode
+
+Built as `docs/changes/dark-mode/plan.md` sets out, phases 1 to 5. Screenshots of both modes are in `docs/changes/dark-mode/`. What is left is review, then `docs/IMPROVE.md` before the merge.
+
 ## Run the app
 
 Needs Node.js 24 or later, [uv](https://docs.astral.sh/uv/), and, for the checks, Google Chrome and [gitleaks](https://github.com/gitleaks/gitleaks).

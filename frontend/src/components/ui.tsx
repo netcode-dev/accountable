@@ -59,13 +59,13 @@ export function StageBadge({ stage }: { stage: Stage }) {
 }
 
 export const LateBadge = ({ label = "Late" }: { label?: string }) => (
-  <span className="badge bg-raspberry text-white">{label}</span>
+  <span className="badge bg-raspberry text-on-raspberry">{label}</span>
 );
 
 const STATUS_STYLES: Record<Status, string> = {
-  lead: "bg-[#fff0cf] text-amber-ink",
-  qualified: "bg-[#dceff5] text-midnight",
-  customer: "bg-[#d3f8ee] text-sea-ink",
+  lead: "bg-tint-amber text-amber-ink",
+  qualified: "bg-tint-blue text-ink",
+  customer: "bg-tint-green text-sea-ink",
 };
 
 export const StatusBadge = ({ status }: { status: Status }) => (
@@ -74,9 +74,9 @@ export const StatusBadge = ({ status }: { status: Status }) => (
 
 const KIND_STYLES: Record<ActivityType, string> = {
   stage_change: "bg-midnight text-white",
-  call: "bg-[#d3f8ee]",
-  email: "bg-[#dceff5]",
-  note: "bg-[#fff0cf]",
+  call: "bg-tint-green",
+  email: "bg-tint-blue",
+  note: "bg-tint-amber",
 };
 
 export const KindBadge = ({ type }: { type: ActivityType }) => (

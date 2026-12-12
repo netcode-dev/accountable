@@ -24,7 +24,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
           <p
             key={n.id}
             role={n.tone === "error" ? "alert" : "status"}
-            className={`rounded-xl px-4 py-3 font-semibold text-white ${n.tone === "error" ? "bg-raspberry" : "bg-cerulean"}`}
+            className={`rounded-xl px-4 py-3 font-semibold ${n.tone === "error" ? "bg-raspberry text-on-raspberry" : "bg-cerulean text-on-cerulean"}`}
           >
             {n.message}
           </p>
