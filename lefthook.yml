@@ -1,0 +1,23 @@
+# Pre-commit: format staged files, then lint, types and secret scan (tests run in npm run check)
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            root: frontend/
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff
+            root: backend/
+            glob: "*.py"
+            run: uv run --no-sync ruff format {staged_files}
+            stage_fixed: true
+    - name: lint
+      run: npm run check:lint
+    - name: types
+      run: npm run test:types
+    - name: secrets
+      run: gitleaks git --pre-commit --staged --no-banner --redact

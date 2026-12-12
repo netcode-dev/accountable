@@ -22,6 +22,7 @@ Data is kept in `data/accountable.db`. Schema changes are new Alembic revisions:
 - With 500 deals the board is usable but dragging is less smooth.
 - Mac and Linux are untested.
 - Docs are organized for further changes: `docs/spec.md` describes the whole product, and each change has its own `docs/changes/<branch name>/` folder.
+- Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats staged files, then runs lint, types and gitleaks. Claude Code hooks (`.claude/hooks/`) run `npm run check:quick` when a turn ends, blocking once on failure, and block edits to `.env` files.
 
 ## Review findings
 
