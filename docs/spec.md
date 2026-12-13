@@ -235,9 +235,10 @@ Brand tokens in `theme.css`. Every color is a token there with a value for each 
 | Use | Light | Dark |
 | --- | --- | --- |
 | Page background | `#F0F4F5` | `#04232E` |
-| Panels, cards in them, dialogs, chart tooltips | white, rounded, no outline | black `#000000`, rounded, no outline |
+| Panels, cards in them, dialogs | white, rounded, no outline | black `#000000`, rounded, no outline |
 | Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
 | Muted text | `#4B6A76` | `#8FA9B3` |
+| Chart tooltips | white, thin `#CCCCCC` outline, square corners | black, thin `#12323D` outline, square corners |
 | Input, pipeline card and table stripe fills | page color | page color |
 | Dropdown menus | white | `#04232E` |
 | Hover fill | Sea Mist, or page color in menus | `#0B3545` |

@@ -13,15 +13,18 @@ const cwd = input.cwd || process.cwd();
 const git = (args) => spawnSync("git", args, { cwd, encoding: "utf8" }).stdout ?? "";
 const notMarkdown = [":(exclude)*.md"];
 
-// Fingerprint the working tree, leaving out Markdown files and including untracked contents
-const untracked = git(["ls-files", "--others", "--exclude-standard", "--", ".", ...notMarkdown]).split("\n").filter(Boolean);
-const hash = createHash("sha256").update(git(["rev-parse", "HEAD"])).update(git(["diff", "HEAD", "--", ".", ...notMarkdown]));
-for (const file of untracked) {
-  hash.update(file).update(existsSync(join(cwd, file)) ? readFileSync(join(cwd, file)) : "");
+// Fingerprint the contents of tracked and untracked files, leaving out Markdown, so a commit alone changes nothing
+const files = git(["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", ".", ...notMarkdown])
+  .split("\0")
+  .filter((file) => file && existsSync(join(cwd, file)));
+const hash = createHash("sha256");
+for (const file of files) {
+  const content = readFileSync(join(cwd, file));
+  hash.update(`${file}\0${content.length}\0`).update(content);
 }
 const fingerprint = hash.digest("hex");
 
-// Skip when nothing but Markdown changed since the last passing run
+// Skip when no file but Markdown changed since the last passing run
 const stamp = join(cwd, ".claude", ".last-check-pass");
 if (existsSync(stamp) && readFileSync(stamp, "utf8") === fingerprint) process.exit(0);
 

@@ -14,6 +14,8 @@ Read only the folder for the current branch's change. The other folders are hist
 
 Update `docs/STATUS.md` when you finish a piece of work
 
+Before finishing a build, compare it with every line of `docs/spec.md` that it touches, including the library and look and feel tables. Where the two differ, fix the code, or update the spec and say so
+
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
 ## Testing

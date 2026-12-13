@@ -4,7 +4,7 @@ The MVP is built as `docs/changes/mvp/plan.md` sets out, phases 1 to 7 and the a
 
 ## Dark mode
 
-Built as `docs/changes/dark-mode/plan.md` sets out, phases 1 to 5. Screenshots of both modes are in `docs/changes/dark-mode/`. What is left is review, then `docs/IMPROVE.md` before the merge.
+Built as `docs/changes/dark-mode/plan.md` sets out, phases 1 to 5. Screenshots of both modes are in `docs/changes/dark-mode/`. Reviewed with no Important findings, and the harness improved. What is left is the merge.
 
 ## Run the app
 
@@ -26,12 +26,14 @@ Data is kept in `data/accountable.db`. Schema changes are new Alembic revisions:
 - With 500 deals the board is usable but dragging is less smooth.
 - Mac and Linux are untested.
 - Docs are organized for further changes: `docs/spec.md` describes the whole product, and each change has its own `docs/changes/<branch name>/` folder.
-- Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats staged files, then runs lint, types and gitleaks. Claude Code hooks (`.claude/hooks/`) run `npm run check:quick` when a turn ends, blocking once on failure, and block edits to `.env` files.
+- Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats staged files, then runs lint, types and gitleaks. Claude Code hooks (`.claude/hooks/`) run `npm run check:quick` when a turn ends if a non-Markdown file changed since the last pass, blocking once on failure, and block edits to `.env` files.
 - CI: `.github/workflows/ci.yml` runs one `check` job on every push: gitleaks first, then `npm run check` with the runner's Chrome, uploading the Playwright report on failure.
 
 ## Review findings
 
-From the review of this branch against `docs/Review.md`.
+From each change's review against `docs/Review.md`.
+
+### MVP
 
 | Level | Finding | Status |
 | --- | --- | --- |
@@ -40,3 +42,13 @@ From the review of this branch against `docs/Review.md`.
 | Nit | Clearing a Won or Lost deal's close date saves without error, but the old date stays | Fixed |
 | Nit | A huge record ID returns a 500, not a 404 | Fixed |
 | Nit | Dropdowns are the browser's own, but the spec says Radix UI | Fixed |
+
+### Dark mode
+
+| Level | Finding | Status |
+| --- | --- | --- |
+| Nit | Chart tooltips have an outline and square corners, but the spec said rounded with no outline | Fixed in the spec |
+| Nit | The Stop hook and `lefthook.yml` changes are outside this change's intent and plan | Kept |
+| Nit | The Stop hook runs the checks again after a commit that changes no file contents | Fixed |
+| Nit | A passing Stop hook crashes if it runs from a folder such as `backend/` | Open |
+| Nit | The Stop hook skips Markdown changes, so a secret in one is first scanned at pre-commit | Open |

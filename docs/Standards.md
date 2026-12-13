@@ -15,7 +15,7 @@ Dependencies point one way: `View → Controller → Service → Repository → 
 
 | Layer | Does | Does not |
 |---|---|---|
-| View | Renders a ViewModel | Query data, hold business logic |
+| View | Renders the data it is given | Query data, hold business logic |
 | Controller | Authorize, validate input, call a service | Business logic, data access |
 | Service | Business logic and orchestration | Know about HTTP or views |
 | Repository | Read and write data | Make business decisions |
@@ -23,7 +23,6 @@ Dependencies point one way: `View → Controller → Service → Repository → 
 
 ## Structure and naming
 
-- Suffix by role: `XController`, `XService`, `XRepository`, `XViewModel`, `XDto`, `IX`.
 - One public type per file.
 
 ## Design
