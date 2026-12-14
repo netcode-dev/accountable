@@ -5,8 +5,8 @@
 - **H1** Deals won and revenue won month by month.
 - **H2** Open pipeline value and expected revenue.
 - **H3** Sales funnel: each stage from New to Won totals the value of open and won deals at that stage or beyond. Lost deals are left out.
-- **H4** Recent activity, including stage changes.
-- **H5** Follow-ups not yet done, split into overdue (before today) and upcoming (today or later).
+- **H4** Recent activity, including stage changes, each with who added it.
+- **H5** Follow-ups not yet done, split into overdue (before today) and upcoming (today or later), each with who added it.
 - **H6** At least one line chart, one bar chart and one pipeline visual. Charts cover the last 12 months including this one.
 - **H7** Closing soon: the six open deals with the earliest expected close dates, so late ones come first. Deals with no close date are left out.
 

@@ -13,6 +13,8 @@ Only a name is required for an organization, contact or deal.
 
 An activity requires a type, a description and a time. Value is zero or more. Probability is a whole number from 0 to 100.
 
+Every record and activity also holds who added it and who last changed it (A6). When two people save the same record, the last save wins.
+
 ## 2.3 Tables (Organizations, Contacts, Deals)
 
 - **T1** Search box, sortable column headings, add button, and edit and delete on each row.
@@ -34,5 +36,6 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **R3** Deal: details, organization, main contact, timeline.
 - **R4** A contact's timeline also shows activities from deals where they are the main contact, labelled with the deal name.
 - **R5** Timelines are newest first. Activities can be logged, edited, deleted and marked done from them.
+- **R6** The details panel shows "Added by" with the person's name, and each timeline entry shows who added it.
 
 **Record pages** show details in a panel on the left and linked records and the timeline on the right, with a "Log activity" button.
