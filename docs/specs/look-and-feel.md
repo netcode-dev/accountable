@@ -20,6 +20,7 @@ Brand tokens in `theme.css`. Every color is a token there with a value for each 
 | Muted text | `#4B6A76` | `#8FA9B3` |
 | Chart tooltips | white, thin `#CCCCCC` outline, square corners | black, thin `#12323D` outline, square corners |
 | Input, pipeline card and table stripe fills | page color | page color |
+| Search box, which sits on the page itself | panel color | panel color |
 | Dropdown menus | white | `#04232E` |
 | Hover fill | Sea Mist, or page color in menus | `#0B3545` |
 | Chart gridlines | `#E3EAEC` | `#12323D` |

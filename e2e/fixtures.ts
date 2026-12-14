@@ -1,17 +1,60 @@
 import { expect, test as base, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { PERSON } from "../scripts/auth-stub.js";
+
+export { PERSON };
+
+// The stand-in for Supabase Auth, as playwright.config.ts starts it
+export const AUTH_URL = "http://127.0.0.1:8766";
+
+export async function signIn(page: Page, password = PERSON.password) {
+  await page.getByLabel("Email").fill(PERSON.email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+export async function chooseTheme(page: Page, theme: "Light" | "Dark" | "System") {
+  await page.getByRole("button", { name: "Your account" }).click();
+  await page.getByRole("menuitemradio", { name: theme }).click();
+  await expect(page.getByRole("menu")).toBeHidden();
+}
+
+async function accessToken(request: APIRequestContext) {
+  const response = await request.post(`${AUTH_URL}/auth/v1/token?grant_type=password`, {
+    data: { email: PERSON.email, password: PERSON.password },
+  });
+  return (await response.json()).access_token as string;
+}
 
 // Every test fails on a console error, or a request that leaves this computer
-export const test = base.extend({
-  page: async ({ page, baseURL }, use) => {
+export const test = base.extend<{ expectedErrors: RegExp[] }>({
+  // Console errors a test causes on purpose
+  expectedErrors: [[], { option: true }],
+  page: async ({ page, baseURL, expectedErrors }, use) => {
     const problems: string[] = [];
-    page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+    page.on("console", (message) => {
+      const text = message.text();
+      if (message.type() === "error" && !expectedErrors.some((known) => known.test(text))) problems.push(text);
+    });
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("request", (request) => {
       const url = request.url();
-      if (!url.startsWith(baseURL!) && !url.startsWith("data:")) problems.push(`External request: ${url}`);
+      const allowed = [baseURL!, AUTH_URL, "data:"].some((start) => url.startsWith(start));
+      if (!allowed) problems.push(`External request: ${url}`);
     });
     await use(page);
     expect(problems).toEqual([]);
+  },
+  // API calls made by a test are signed in too
+  request: async ({ playwright, baseURL }, use) => {
+    const anonymous = await playwright.request.newContext();
+    const token = await accessToken(anonymous);
+    await anonymous.dispose();
+    const request = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: { Authorization: `Bearer ${token}` },
+    });
+    await use(request);
+    await request.dispose();
   },
 });
 

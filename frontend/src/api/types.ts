@@ -9,6 +9,8 @@ export type ContactDetail = Schemas["ContactDetail"];
 export type Deal = Schemas["Deal"];
 export type DealDetail = Schemas["DealDetail"];
 export type Activity = Schemas["Activity"];
+export type Me = Schemas["Me"];
+export type SearchResults = Schemas["SearchResults"];
 export type Dashboard = Schemas["Dashboard"];
 
 export type OrganizationInput = Schemas["OrganizationCreate"];

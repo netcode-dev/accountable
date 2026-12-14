@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { useRemove, useSave } from "../api/hooks";
 import type { Activity } from "../api/types";
 import { formatDate, todayISO } from "../lib/format";
+import AddedBy from "./AddedBy";
 import ActivityForm, { type ActivityParent } from "./forms/ActivityForm";
 import { Confirm } from "./Modal";
 import { useNotify } from "./Notices";
@@ -66,6 +67,7 @@ export default function Timeline({
                   {activity.deal_name}
                 </Link>
               )}
+              <AddedBy name={activity.added_by} />
               <FollowUp activity={activity} />
             </div>
             <span className="num hint whitespace-nowrap">{formatDate(activity.occurred_at)}</span>

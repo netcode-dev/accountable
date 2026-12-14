@@ -15,6 +15,7 @@ export default function Organization() {
           <PageHeader title={organization.name} />
           <div className="grid grid-cols-[18rem_minmax(0,1fr)] gap-4">
             <Details
+              addedBy={organization.added_by}
               items={[
                 ["Website", organization.website],
                 ["Industry", organization.industry],

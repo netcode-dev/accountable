@@ -2,12 +2,14 @@ import calendar
 import random
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Engine, insert
+from sqlalchemy import Connection, Engine, Table, insert, select
 
+from . import clock
+from .config import load_env_file
 from .db import (
     activities,
     contacts,
-    database_path,
+    database_target,
     deals,
     downgrade,
     make_engine,
@@ -330,20 +332,58 @@ def _last_stage_change(
 
 def seed(engine: Engine, today: date | None = None) -> None:
     """Fill an empty database with sample data dated relative to today."""
-    today = today or date.today()
-    tables = (organizations, contacts, deals, activities)
+    rows = _build(random.Random(7), today or clock.today())
+    org_rows, contact_rows, deal_rows, activity_rows = rows
     with engine.begin() as conn:
-        for table, table_rows in zip(tables, _build(random.Random(7), today)):
-            conn.execute(insert(table), table_rows)
+        org_ids = _insert(conn, organizations, org_rows)
+        contact_ids = _insert(conn, contacts, contact_rows, organization_id=org_ids)
+        deal_ids = _insert(conn, deals, deal_rows, organization_id=org_ids, contact_id=contact_ids)
+        _insert(conn, activities, activity_rows, contact_id=contact_ids, deal_id=deal_ids)
+
+
+def _insert(conn: Connection, table: Table, rows: list[dict], **links) -> dict[int, int]:
+    """Insert rows linked by sample number, returning the database id for each number."""
+    values = []
+    for row in rows:
+        value = {key: item for key, item in row.items() if key != "id"}
+        for column, ids in links.items():
+            value[column] = ids.get(value[column])
+        values.append(value)
+    statement = insert(table).returning(table.c.id, sort_by_parameter_order=True)
+    new_ids = conn.execute(statement, values).scalars()
+    return dict(enumerate(new_ids, 1))
+
+
+def is_empty(engine: Engine) -> bool:
+    with engine.connect() as conn:
+        return all(
+            conn.execute(select(table.c.id).limit(1)).first() is None
+            for table in (organizations, contacts, deals, activities)
+        )
 
 
 def reset(engine: Engine, today: date | None = None) -> None:
+    """Delete everything and add the sample data again. SQLite only."""
+    if engine.dialect.name != "sqlite":
+        raise RuntimeError("Only a SQLite database can be reset")
     upgrade(engine)
     downgrade(engine)
     upgrade(engine)
     seed(engine, today)
 
 
+def restore(engine: Engine, today: date | None = None) -> str:
+    """Put the sample data back without risking a shared database. Returns what happened."""
+    if engine.dialect.name == "sqlite":
+        reset(engine, today)
+        return "Sample data restored"
+    upgrade(engine)
+    if not is_empty(engine):
+        return "The database has records, so nothing was changed"
+    seed(engine, today)
+    return "Sample data added"
+
+
 if __name__ == "__main__":
-    reset(make_engine(database_path()))
-    print("Sample data restored")
+    load_env_file()
+    print(restore(make_engine(database_target())))

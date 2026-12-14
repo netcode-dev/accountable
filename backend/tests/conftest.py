@@ -1,23 +1,48 @@
-from datetime import date
+import shutil
+from contextlib import contextmanager
 
 import pytest
+import signed_in
+from app import clock
+from app.config import ENV_FILE, SETTINGS
 from app.db import database_path, make_engine, upgrade
 from app.main import create_app
 from fastapi.testclient import TestClient
 
 
+@pytest.fixture(scope="session")
+def migrated_database(tmp_path_factory):
+    """An empty database, migrated once per run."""
+    path = tmp_path_factory.mktemp("database") / "migrated.db"
+    engine = make_engine(path)
+    upgrade(engine)
+    engine.dispose()
+    return path
+
+
 @pytest.fixture(autouse=True)
-def isolated_database(tmp_path, monkeypatch):
+def isolated_settings(tmp_path, monkeypatch):
+    # No test reads .env or the machine's settings, so none reaches Supabase
+    for name in (*SETTINGS, "RENDER_EXTERNAL_HOSTNAME"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv(ENV_FILE, "none")
     monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "test.db"))
 
 
+@contextmanager
+def running(person_token: str | None = None, **options):
+    """The app, with a client signed in as the test person unless told otherwise."""
+    app = create_app(token_check=signed_in.token_check(), **options)
+    headers = signed_in.bearer(person_token or signed_in.token())
+    with TestClient(app, base_url="http://localhost", headers=headers) as client:
+        yield client
+
+
 @pytest.fixture
-def client():
+def client(migrated_database):
     """The app on an empty database, so no sample data is added."""
-    engine = make_engine(database_path())
-    upgrade(engine)
-    engine.dispose()
-    with TestClient(create_app(), base_url="http://localhost") as client:
+    shutil.copy(migrated_database, database_path())
+    with running() as client:
         yield client
 
 
@@ -28,7 +53,7 @@ def api(client):
 
 @pytest.fixture
 def today():
-    return date.today()
+    return clock.today()
 
 
 class Api:

@@ -1,6 +1,13 @@
-import { QueryClient, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useNotify } from "../components/Notices";
 import { moveDeal } from "../lib/deals";
+import { setTeamTimeZone } from "../lib/format";
 import { api } from "./client";
 import type {
   Contact,
@@ -9,9 +16,11 @@ import type {
   Deal,
   DealDetail,
   DealMove,
+  Me,
   Organization,
   OrganizationDetail,
   Resource,
+  SearchResults,
 } from "./types";
 
 export const createQueryClient = () =>
@@ -30,6 +39,25 @@ const useDetail = <T>(resource: Resource, id: string) =>
 export const useOrganization = (id: string) => useDetail<OrganizationDetail>("organizations", id);
 export const useContact = (id: string) => useDetail<ContactDetail>("contacts", id);
 export const useDeal = (id: string) => useDetail<DealDetail>("deals", id);
+
+export const useMe = () =>
+  useQuery({
+    queryKey: ["me"],
+    queryFn: async () => {
+      const me = await api.get<Me>("me");
+      setTeamTimeZone(me.time_zone);
+      return me;
+    },
+  });
+
+export const useSearch = (term: string) =>
+  useQuery({
+    queryKey: ["search", term],
+    queryFn: () => api.get<SearchResults>(`search?q=${encodeURIComponent(term)}`),
+    enabled: term !== "",
+    // Earlier results stay up while the next ones load
+    placeholderData: keepPreviousData,
+  });
 
 export const useDashboard = () =>
   useQuery({ queryKey: ["dashboard"], queryFn: () => api.get<Dashboard>("dashboard") });

@@ -3,7 +3,9 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy import Connection, Table, select
 
+from ..auth import InvalidToken, KeysUnavailable, Person
 from ..db import is_id
+from ..services import people
 
 
 def get_connection(request: Request):
@@ -13,6 +15,38 @@ def get_connection(request: Request):
 
 # Function scope commits before the response is sent
 Conn = Annotated[Connection, Depends(get_connection, scope="function")]
+
+
+def unauthorized() -> HTTPException:
+    return HTTPException(401, "Sign in to continue", headers={"WWW-Authenticate": "Bearer"})
+
+
+def checked_person(request: Request) -> Person:
+    """Who the request's token says is asking. Reads no database."""
+    check = request.app.state.token_check
+    if check is None:
+        raise HTTPException(503, "Sign-in is not set up")
+    scheme, _, token = request.headers.get("Authorization", "").partition(" ")
+    if scheme.lower() != "bearer" or not token:
+        raise unauthorized()
+    try:
+        return check.person(token)
+    except InvalidToken:
+        raise unauthorized() from None
+    except KeysUnavailable:
+        raise HTTPException(503, "Sign-in could not be checked. Try again.") from None
+
+
+def current_person(person: Annotated[Person, Depends(checked_person)], conn: Conn) -> Person:
+    people.remember(conn, person)
+    return person
+
+
+CurrentPerson = Annotated[Person, Depends(current_person)]
+
+
+def added(person: Person) -> dict[str, str]:
+    return {"created_by": person.id, "updated_by": person.id}
 
 
 def not_found() -> HTTPException:

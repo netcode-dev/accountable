@@ -1,10 +1,10 @@
 import os
-from datetime import datetime
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -19,7 +19,8 @@ from sqlalchemy import (
     create_engine,
 )
 
-ROOT = Path(__file__).resolve().parents[2]
+from . import clock
+from .config import ROOT, database_url
 
 metadata = MetaData(
     naming_convention={
@@ -31,13 +32,31 @@ metadata = MetaData(
 )
 
 
-def _table(name: str, *columns) -> Table:
+def _created_at() -> Column:
+    return Column("created_at", DateTime, nullable=False, default=clock.now)
+
+
+users = Table(
+    "users",
+    metadata,
+    # The Supabase user id
+    Column("id", String, primary_key=True),
+    Column("name", String, nullable=False),
+    Column("email", String, nullable=False),
+    _created_at(),
+)
+
+
+def _record_table(name: str, *columns) -> Table:
+    # Sample records have no person
     return Table(
         name,
         metadata,
         Column("id", Integer, primary_key=True),
-        Column("created_at", DateTime, nullable=False, default=datetime.now),
+        _created_at(),
         *columns,
+        Column("created_by", ForeignKey("users.id")),
+        Column("updated_by", ForeignKey("users.id")),
     )
 
 
@@ -45,7 +64,7 @@ def _text(name: str) -> Column:
     return Column(name, String, nullable=False, default="")
 
 
-organizations = _table(
+organizations = _record_table(
     "organizations",
     Column("name", String, nullable=False),
     _text("website"),
@@ -53,7 +72,7 @@ organizations = _table(
     _text("notes"),
 )
 
-contacts = _table(
+contacts = _record_table(
     "contacts",
     Column("name", String, nullable=False),
     _text("email"),
@@ -63,20 +82,20 @@ contacts = _table(
     Column("status", String, nullable=False, default="lead"),
 )
 
-deals = _table(
+deals = _record_table(
     "deals",
     Column("name", String, nullable=False),
     Column("organization_id", ForeignKey("organizations.id"), index=True),
     Column("contact_id", ForeignKey("contacts.id"), index=True),
     Column("stage", String, nullable=False, index=True),
-    Column("value_cents", Integer, nullable=False, default=0),
+    Column("value_cents", BigInteger, nullable=False, default=0),
     Column("probability", Integer, nullable=False),
     Column("expected_close_date", Date),
     Column("actual_close_date", Date),
     Column("position", Integer, nullable=False, default=0),
 )
 
-activities = _table(
+activities = _record_table(
     "activities",
     Column("type", String, nullable=False),
     Column("contact_id", ForeignKey("contacts.id"), index=True),
@@ -90,8 +109,8 @@ activities = _table(
 
 
 def is_id(value: int) -> bool:
-    # Larger numbers overflow SQLite
-    return 0 < value < 2**63
+    # Larger numbers overflow a Postgres integer
+    return 0 < value < 2**31
 
 
 def database_path() -> Path:
@@ -99,9 +118,21 @@ def database_path() -> Path:
     return ROOT / os.environ.get("ACCOUNTABLE_DB", "data/accountable.db")
 
 
-def make_engine(path: Path) -> Engine:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
+def database_target() -> str | Path:
+    """The Postgres URL if one is set, otherwise the SQLite file."""
+    return database_url() or database_path()
+
+
+def engine_url(target: str | Path) -> str:
+    return f"sqlite:///{target}" if isinstance(target, Path) else target
+
+
+def make_engine(target: str | Path) -> Engine:
+    if isinstance(target, Path):
+        target.parent.mkdir(parents=True, exist_ok=True)
+        return create_engine(engine_url(target), connect_args={"check_same_thread": False})
+    # The pooler drops idle connections
+    return create_engine(target, pool_pre_ping=True)
 
 
 def migration_config(engine_connection) -> Config:

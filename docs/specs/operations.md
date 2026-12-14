@@ -9,8 +9,8 @@
 - **N5** `npm test` runs all tests, using its own SQLite databases, and fails if any test fails or unit test coverage is below 80%. No test reads the database or Supabase settings in `.env` or touches Supabase, so the tests need no internet connection and CI needs no secrets. Every unit test runs in under a second on the development computer.
 - **N6** `npm run check` also checks formatting (Prettier, ruff), lint (ESLint, ruff), a cyclomatic complexity of at most 15 per function, and secrets (gitleaks), before running `npm test`. `npm run check:quick` skips the end-to-end tests.
 - **N7** In Claude Code, `npm run check:quick` runs when a turn ends if a non-Markdown file changed since the last pass, and a failure is sent back to the agent once. The `reviewer` subagent can only run Bash commands that read.
-- **N8** `npm run dev:test` starts the app with a seeded SQLite database and a local stand-in for Supabase Auth with a made-up test person. The end-to-end tests and `ui-check` sign in this way.
-- **N9** The app deploys to Render's free plan as one web service, described by `render.yaml`, at its onrender.com address. Migrations run when it starts. The free plan sleeps when unused, so the first visit afterwards is slow. The built app also runs on a local computer the same way.
+- **N8** `npm run dev:test` starts the app at `http://localhost:5273` (API on 8100, stand-in on 8101) with a seeded SQLite database and a local stand-in for Supabase Auth with a made-up test person, so it runs beside `npm run dev`. The end-to-end tests and `ui-check` sign in this way.
+- **N9** The app deploys to Render's free plan as one web service, described by `render.yaml`, at its onrender.com address. Migrations run when it starts. The free plan sleeps when unused, so the first visit afterwards is slow. The built app also runs on a local computer the same way. `npm install` in CI or on Render adds no git hooks.
 
 | Setting | Holds |
 | --- | --- |
@@ -19,7 +19,9 @@
 | `SUPABASE_PUBLISHABLE_KEY` | the project's publishable key |
 | `TIME_ZONE` | the team's time zone, such as `Europe/London`; `UTC` if not set |
 
-Settings come from `.env` locally and are entered in Render when deployed. `render.yaml` names them without values.
+Settings come from `.env` locally and are entered in Render when deployed. `render.yaml` names them without values. An empty value counts as not set. `.env` is read only when the app or `npm run seed` starts and by Vite, and `ACCOUNTABLE_ENV_FILE=none` turns that off.
+
+`npm run build` builds the frontend, and `npm start` serves it with the API on `127.0.0.1:8000`. `API_HOST`, `API_PORT` or `PORT` change the address.
 
 ## 3.7 Sample data
 

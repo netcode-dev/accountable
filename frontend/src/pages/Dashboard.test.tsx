@@ -57,6 +57,8 @@ test("figures, funnel and lists come from the data", () => {
   expect(followUps[0]).toHaveTextContent("Overdue");
   expect(followUps[1]).not.toHaveTextContent("Overdue");
   expect(region("Recent activity")).toHaveTextContent("Talked it through");
+  expect(followUps[0]).toHaveTextContent("Added by Test Person");
+  expect(region("Recent activity")).toHaveTextContent("Added by Test Person");
 });
 
 test("empty lists say so", () => {

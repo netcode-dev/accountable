@@ -11,6 +11,8 @@ from pydantic import (
     model_validator,
 )
 
+from . import clock
+
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
 LoggedType = Literal["note", "call", "email"]
@@ -96,7 +98,7 @@ class ActivityCreate(Input):
     contact_id: int | None = None
     deal_id: int | None = None
     description: Description
-    occurred_at: NaiveDatetime = Field(default_factory=datetime.now)
+    occurred_at: NaiveDatetime = Field(default_factory=clock.now)
     follow_up_date: date | None = None
     done: bool = False
 
@@ -118,6 +120,7 @@ class ActivityUpdate(Input):
 class Organization(BaseModel):
     id: int
     created_at: datetime
+    added_by: str | None
     name: str
     website: str
     industry: str
@@ -127,6 +130,7 @@ class Organization(BaseModel):
 class Contact(BaseModel):
     id: int
     created_at: datetime
+    added_by: str | None
     name: str
     email: str
     phone: str
@@ -139,6 +143,7 @@ class Contact(BaseModel):
 class Deal(BaseModel):
     id: int
     created_at: datetime
+    added_by: str | None
     name: str
     organization_id: int | None
     organization_name: str | None
@@ -155,6 +160,7 @@ class Deal(BaseModel):
 class Activity(BaseModel):
     id: int
     created_at: datetime
+    added_by: str | None
     type: ActivityType
     contact_id: int | None
     contact_name: str | None
@@ -206,3 +212,21 @@ class Dashboard(BaseModel):
     closing_soon: list[Deal]
     follow_ups: FollowUps
     recent_activity: list[Activity]
+
+
+class Me(BaseModel):
+    id: str
+    name: str
+    email: str
+    time_zone: str
+
+
+class Match(BaseModel):
+    id: int
+    name: str
+
+
+class SearchResults(BaseModel):
+    organizations: list[Match]
+    contacts: list[Match]
+    deals: list[Match]

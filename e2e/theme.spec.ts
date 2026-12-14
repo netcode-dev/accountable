@@ -1,39 +1,23 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { chooseTheme, expect, test } from "./fixtures";
 import { ROUTES, SCREENS, visit } from "./screens";
 
 const LIGHT_PAGE = "rgb(240, 244, 245)";
 const DARK_PAGE = "rgb(4, 35, 46)";
 
-const toggle = (page: Page) => page.getByRole("switch", { name: "Dark mode" });
 const pageColor = (page: Page) => expect(page.locator("body"));
 
 test("starts light, even when the device prefers dark", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await visit(page, "/");
-  await expect(toggle(page)).not.toBeChecked();
   await pageColor(page).toHaveCSS("background-color", LIGHT_PAGE);
-});
-
-test("the toggle switches modes, and each choice survives a reload", async ({ page }) => {
-  await visit(page, "/");
-
-  await toggle(page).click();
-  await pageColor(page).toHaveCSS("background-color", DARK_PAGE);
-  await page.reload();
-  await expect(toggle(page)).toBeChecked();
-  await pageColor(page).toHaveCSS("background-color", DARK_PAGE);
-
-  await toggle(page).click();
-  await pageColor(page).toHaveCSS("background-color", LIGHT_PAGE);
-  await page.reload();
-  await expect(toggle(page)).not.toBeChecked();
-  await pageColor(page).toHaveCSS("background-color", LIGHT_PAGE);
+  await page.getByRole("button", { name: "Your account" }).click();
+  await expect(page.getByRole("menuitemradio", { name: "Light" })).toBeChecked();
 });
 
 test("a dark page is marked dark before the app loads", async ({ page }) => {
   await visit(page, "/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
 
   await page.route("**/src/main.tsx*", (route) => route.fulfill({ contentType: "text/javascript", body: "" }));
   await page.reload();
@@ -42,16 +26,16 @@ test("a dark page is marked dark before the app loads", async ({ page }) => {
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
 });
 
-test("the toggle is on every page", async ({ page }) => {
+test("the menu is on every page", async ({ page }) => {
   for (const path of ROUTES) {
     await visit(page, path);
-    await expect(toggle(page)).toBeInViewport();
+    await expect(page.getByRole("button", { name: "Your account" })).toBeInViewport();
   }
 });
 
 test("dialogs, menus, charts, tooltips and notices use the dark colors", async ({ page }) => {
   await visit(page, "/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
   const background = (locator: string) => expect(page.locator(locator).first());
 
   const chart = page.getByRole("region", { name: "Revenue won", exact: true });
@@ -87,7 +71,7 @@ function lowContrastText(page: Page) {
       element ? [...backgrounds(element.parentElement), getComputedStyle(element).backgroundColor] : [];
 
     // An open dialog or menu covers the rest of the page
-    const layer = [...document.querySelectorAll("[role=listbox], [role=dialog], [role=alertdialog]")].pop();
+    const layer = [...document.querySelectorAll("[role=listbox], [role=menu], [role=dialog], [role=alertdialog]")].pop();
     const elements = [...(layer ?? document.body).querySelectorAll<Element>("*")];
     return elements.flatMap((element) => {
       const text = [...element.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).map((n) => n.textContent);
@@ -111,9 +95,22 @@ function lowContrastText(page: Page) {
 test("all visible text meets AA contrast in dark mode", async ({ page }) => {
   test.slow();
   await visit(page, "/");
-  await toggle(page).click();
+  await chooseTheme(page, "Dark");
   for (const [name, open] of Object.entries(SCREENS)) {
     await open(page);
     expect.soft(await lowContrastText(page), name).toEqual([]);
   }
+});
+
+test.describe("signed out", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("the sign-in screen follows the choice and meets AA contrast", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("accountable-theme", "dark"));
+    await page.goto("/");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("alert").first()).toBeVisible();
+    await pageColor(page).toHaveCSS("background-color", DARK_PAGE);
+    expect(await lowContrastText(page)).toEqual([]);
+  });
 });

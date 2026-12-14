@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useDashboard, useSave } from "../api/hooks";
 import type { Activity, Dashboard as Figures } from "../api/types";
+import AddedBy from "../components/AddedBy";
 import { DealsChart, RevenueChart } from "../components/charts/WonCharts";
 import DealForm from "../components/forms/DealForm";
 import { useNotify } from "../components/Notices";
@@ -101,6 +102,7 @@ function FollowUp({ activity }: { activity: Activity }) {
       <div className="min-w-0 flex-1">
         <p className="text-[13.5px] font-semibold break-words">{activity.description}</p>
         <Subject activity={activity} />
+        <AddedBy name={activity.added_by} />
       </div>
       {activity.follow_up_date! < todayISO() && <LateBadge label="Overdue" />}
       <span className="num hint text-[11.5px] whitespace-nowrap">
@@ -179,6 +181,7 @@ export function DashboardView({ figures }: { figures: Figures }) {
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-semibold break-words">{a.description}</p>
                   <Subject activity={a} organization={Boolean(a.deal_id)} />
+                  <AddedBy name={a.added_by} />
                 </div>
                 <span className="num hint text-[11.5px] whitespace-nowrap">
                   {formatDate(a.occurred_at)}

@@ -1,6 +1,6 @@
 import { Building2, DollarSign, Kanban, LayoutDashboard, User } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
-import ThemeToggle from "./ThemeToggle";
+import TopBar from "./TopBar";
 
 const SECTIONS = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -31,12 +31,10 @@ export default function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="mt-auto">
-            <ThemeToggle />
-          </div>
         </div>
       </aside>
       <main className="min-w-0 flex-1 px-7 py-6.5">
+        <TopBar />
         <Outlet />
       </main>
     </div>

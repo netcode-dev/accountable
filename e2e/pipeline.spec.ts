@@ -38,7 +38,7 @@ test("a card stays where it is dropped, in its own column or an empty one", asyn
   for (const name of ["Order C", "Order B", "Order A"]) await create(request, "deals", { name });
   await page.goto("/pipeline");
   const top = async () => (await cardNames(page, "New")).slice(0, 3);
-  expect(await top()).toEqual(["Order A", "Order B", "Order C"]);
+  await expect.poll(top).toEqual(["Order A", "Order B", "Order C"]);
 
   // Down the column
   await drag(page, card(page, "Order A"), card(page, "Order C"));

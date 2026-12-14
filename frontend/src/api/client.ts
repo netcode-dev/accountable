@@ -8,17 +8,38 @@ export class ApiError extends Error {
   }
 }
 
+interface Credentials {
+  token: () => Promise<string | null>;
+  // Called when the API refuses the token
+  rejected: () => void;
+}
+
+let credentials: Credentials = { token: async () => null, rejected: () => {} };
+
+export function configureApi(next: Credentials) {
+  credentials = next;
+}
+
+async function headers(hasBody: boolean) {
+  const token = await credentials.token();
+  return {
+    ...(hasBody && { "Content-Type": "application/json" }),
+    ...(token && { Authorization: `Bearer ${token}` }),
+  };
+}
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: await headers(body !== undefined),
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError("Accountable is not responding. Check that it is still running.", 0);
   }
+  if (response.status === 401) credentials.rejected();
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (response.ok) return data as T;

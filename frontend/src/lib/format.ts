@@ -32,16 +32,40 @@ export const formatDate = (iso: string) => `${shortDate(iso)} ${parseDate(iso).g
 
 export const monthLabel = (month: string) => MONTHS[Number(month.slice(5, 7)) - 1];
 
-const two = (n: number) => String(n).padStart(2, "0");
+// Set once signed in. Until then, the viewer's own
+let teamTimeZone: string | undefined;
 
-export const todayISO = (now = new Date()) =>
-  `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+export function setTeamTimeZone(timeZone: string | undefined) {
+  teamTimeZone = timeZone;
+}
 
-export const nowLocal = (now = new Date()) =>
-  `${todayISO(now)}T${two(now.getHours())}:${two(now.getMinutes())}`;
+// The date and time on the team's clocks
+function teamTime(now: Date) {
+  const format = new Intl.DateTimeFormat("en-US", {
+    timeZone: teamTimeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  return Object.fromEntries(format.formatToParts(now).map((part) => [part.type, part.value]));
+}
+
+export function todayISO(now = new Date()) {
+  const { year, month, day } = teamTime(now);
+  return `${year}-${month}-${day}`;
+}
+
+export function nowLocal(now = new Date()) {
+  const { hour, minute } = teamTime(now);
+  return `${todayISO(now)}T${hour}:${minute}`;
+}
 
 export function longDay(now = new Date()): string {
-  const weekday = now.toLocaleDateString("en-GB", { weekday: "long" });
-  const month = now.toLocaleDateString("en-GB", { month: "long" });
-  return `${weekday}, ${now.getDate()} ${month}`;
+  const date = parseDate(todayISO(now));
+  const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
+  const month = date.toLocaleDateString("en-GB", { month: "long" });
+  return `${weekday}, ${date.getDate()} ${month}`;
 }

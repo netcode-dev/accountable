@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import pytest
+from app import clock
 
 
 def test_a_name_is_enough_and_defaults_apply(api):
@@ -13,9 +14,7 @@ def test_a_name_is_enough_and_defaults_apply(api):
     assert deal["expected_close_date"] is None
     activity = api.activity(contact_id=contact["id"])
     assert activity["done"] is False
-    assert (
-        abs((datetime.now() - datetime.fromisoformat(activity["occurred_at"])).total_seconds()) < 60
-    )
+    assert abs((clock.now() - datetime.fromisoformat(activity["occurred_at"])).total_seconds()) < 60
 
 
 def test_update_changes_only_what_is_sent(api):

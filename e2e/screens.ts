@@ -55,6 +55,21 @@ export const SCREENS: Record<string, (page: Page) => Promise<void>> = {
     await page.getByRole("region", { name: "Deals won", exact: true }).locator(".recharts-bar-rectangle").nth(5).hover();
     await expect(page.locator(".recharts-default-tooltip").last()).toBeVisible();
   },
+  "search results": async (page) => {
+    await visit(page, "/");
+    await page.getByRole("combobox", { name: "Search" }).fill("an");
+    await page.getByRole("option").nth(1).hover();
+  },
+  "no search results": async (page) => {
+    await visit(page, "/");
+    await page.getByRole("combobox", { name: "Search" }).fill("zzzz");
+    await expect(page.getByText("No matches")).toBeVisible();
+  },
+  "user menu": async (page) => {
+    await visit(page, "/");
+    await page.getByRole("button", { name: "Your account" }).click();
+    await page.getByRole("menuitem", { name: "Sign out" }).hover();
+  },
   "error notice": async (page) => {
     await visit(page, "/");
     // Saves fail inside the page, so the browser logs no failed request

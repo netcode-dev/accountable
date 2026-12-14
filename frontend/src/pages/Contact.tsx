@@ -16,6 +16,7 @@ export default function Contact() {
           <PageHeader title={contact.name} />
           <div className="grid grid-cols-[18rem_minmax(0,1fr)] gap-4">
             <Details
+              addedBy={contact.added_by}
               items={[
                 ["Status", <StatusBadge status={contact.status} />],
                 [

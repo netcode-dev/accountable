@@ -5,12 +5,14 @@ import { deal, mockApi, renderApp } from "../../test/utils";
 import DealForm from "./DealForm";
 import OrganizationForm from "./OrganizationForm";
 
+const user = userEvent.setup({ delay: null });
+
 const field = (name: string) => screen.findByLabelText(name);
 const choose = async (name: string, option: string) => {
-  await userEvent.click(await screen.findByRole("combobox", { name }));
-  await userEvent.click(await screen.findByRole("option", { name: option }));
+  await user.click(await screen.findByRole("combobox", { name }));
+  await user.click(await screen.findByRole("option", { name: option }));
 };
-const save = () => userEvent.click(screen.getByRole("button", { name: "Save" }));
+const save = () => user.click(screen.getByRole("button", { name: "Save" }));
 
 test("a name is required", async () => {
   const calls = mockApi({});
@@ -23,15 +25,15 @@ test("a name is required", async () => {
 test("choosing a stage updates the probability, and a hand edit is kept", async () => {
   const calls = mockApi({ "POST deals": () => ({ status: 201, body: {} }) });
   renderApp(<DealForm onClose={() => {}} />);
-  await userEvent.type(await field("Name"), "Big one");
+  await user.type(await field("Name"), "Big one");
   await choose("Stage", "Proposal");
   const probability = await field("Probability (%)");
   expect(probability).toHaveValue(50);
-  await userEvent.clear(probability);
-  await userEvent.type(probability, "60");
-  await userEvent.type(await field("Name"), "!");
-  await userEvent.clear(await field("Value (US$)"));
-  await userEvent.type(await field("Value (US$)"), "1250.5");
+  await user.clear(probability);
+  await user.type(probability, "60");
+  await user.type(await field("Name"), "!");
+  await user.clear(await field("Value (US$)"));
+  await user.type(await field("Value (US$)"), "1250.5");
   await save();
   await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
   expect(calls.find((c) => c.method === "POST")!.body).toMatchObject({
@@ -57,7 +59,7 @@ test("a closed deal needs its close date", async () => {
   renderApp(
     <DealForm deal={deal({ stage: "won", actual_close_date: "2026-01-15" })} onClose={() => {}} />,
   );
-  await userEvent.clear(await field("Actual close date"));
+  await user.clear(await field("Actual close date"));
   await save();
   expect(await screen.findByText("Enter the close date")).toBeVisible();
   expect(calls.every((c) => c.method === "GET")).toBe(true);
@@ -77,7 +79,7 @@ test("a server error shows by its field", async () => {
     }),
   });
   renderApp(<OrganizationForm onClose={() => {}} />);
-  await userEvent.type(await field("Name"), "Acme");
+  await user.type(await field("Name"), "Acme");
   await save();
   expect(await screen.findByRole("alert")).toHaveTextContent("That name is too long");
 });

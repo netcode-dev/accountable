@@ -6,6 +6,8 @@ import { mockApi, renderApp } from "../test/utils";
 import Contacts from "../pages/Contacts";
 import DataTable from "./DataTable";
 
+const user = userEvent.setup({ delay: null });
+
 interface Row {
   name: string;
   amount: number;
@@ -47,22 +49,22 @@ const names = () =>
 test("search narrows the rows and explains an empty result", async () => {
   table(rows);
   const search = screen.getByRole("searchbox");
-  await userEvent.type(search, "alp");
+  await user.type(search, "alp");
   expect(names()).toEqual(["Alpha"]);
-  await userEvent.type(search, "zzz");
+  await user.type(search, "zzz");
   expect(screen.getByText("Nothing matches your search")).toBeVisible();
 });
 
 test("headings sort by text, number and date", async () => {
   table(rows);
-  await userEvent.click(screen.getByRole("button", { name: "Name" }));
+  await user.click(screen.getByRole("button", { name: "Name" }));
   expect(names()).toEqual(["Alpha", "beta", "Gamma"]);
-  await userEvent.click(screen.getByRole("button", { name: "Name" }));
+  await user.click(screen.getByRole("button", { name: "Name" }));
   expect(names()).toEqual(["Gamma", "beta", "Alpha"]);
   // Numbers and dates start with the first click of their own heading
-  await userEvent.click(screen.getByRole("button", { name: "Amount" }));
+  await user.click(screen.getByRole("button", { name: "Amount" }));
   expect(["beta,Gamma,Alpha", "Alpha,Gamma,beta"]).toContain(names().join());
-  await userEvent.click(screen.getByRole("button", { name: "Date" }));
+  await user.click(screen.getByRole("button", { name: "Date" }));
   expect(names()).toEqual(["Gamma", "beta", "Alpha"]);
 });
 
@@ -90,8 +92,8 @@ test("contacts filter by status", async () => {
   renderApp(<Contacts />);
   await screen.findByText("Ann");
   const filter = screen.getByRole("group", { name: "Status" });
-  await userEvent.click(within(filter).getByRole("button", { name: "Customer" }));
+  await user.click(within(filter).getByRole("button", { name: "Customer" }));
   expect(names()).toEqual(["Bob"]);
-  await userEvent.click(within(filter).getByRole("button", { name: "Qualified" }));
+  await user.click(within(filter).getByRole("button", { name: "Qualified" }));
   expect(screen.getByText("No contacts with the status Qualified")).toBeVisible();
 });

@@ -1,20 +1,27 @@
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, Table, func, select
 
-from .db import activities, contacts, deals, organizations
-
-
-def organization_query() -> Select:
-    return select(organizations)
+from .db import activities, contacts, deals, organizations, users
 
 
-def contact_query() -> Select:
-    return select(contacts, organizations.c.name.label("organization_name")).outerjoin(
-        organizations, contacts.c.organization_id == organizations.c.id
+def with_added_by(query: Select, table: Table) -> Select:
+    return query.add_columns(users.c.name.label("added_by")).outerjoin(
+        users, table.c.created_by == users.c.id
     )
 
 
+def organization_query() -> Select:
+    return with_added_by(select(organizations), organizations)
+
+
+def contact_query() -> Select:
+    query = select(contacts, organizations.c.name.label("organization_name")).outerjoin(
+        organizations, contacts.c.organization_id == organizations.c.id
+    )
+    return with_added_by(query, contacts)
+
+
 def deal_query() -> Select:
-    return (
+    query = (
         select(
             deals,
             organizations.c.name.label("organization_name"),
@@ -23,11 +30,12 @@ def deal_query() -> Select:
         .outerjoin(organizations, deals.c.organization_id == organizations.c.id)
         .outerjoin(contacts, deals.c.contact_id == contacts.c.id)
     )
+    return with_added_by(query, deals)
 
 
 def activity_query() -> Select:
     # The organization is the deal's, or the contact's
-    return (
+    query = (
         select(
             activities,
             contacts.c.name.label("contact_name"),
@@ -42,6 +50,7 @@ def activity_query() -> Select:
             == func.coalesce(deals.c.organization_id, contacts.c.organization_id),
         )
     )
+    return with_added_by(query, activities)
 
 
 def newest_first(query: Select) -> Select:

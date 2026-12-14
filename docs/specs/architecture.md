@@ -20,7 +20,7 @@ backend/
   app/
     main.py             FastAPI app and startup
     db.py               engine and table definitions
-    auth.py             token check and current person
+    auth.py             token check
     schemas.py          request and response models
     routes/             organizations, contacts, deals, activities, dashboard, search, me
     services/           deal rules, deletes, dashboard figures, search
@@ -57,6 +57,8 @@ data/accountable.db     used when DATABASE_URL is not set, ignored by git
 | API types for the frontend | openapi-typescript |
 | Sign-in in the browser | supabase-js |
 | Postgres driver | psycopg |
+| Token checks against Supabase's public keys | PyJWT |
+| Reading `.env` | python-dotenv, and Node's own parser in Vite |
 | Time zone data on Windows | tzdata |
 
 ## 3.3 Data model

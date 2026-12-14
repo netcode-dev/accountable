@@ -23,6 +23,7 @@ export default function Deal() {
             <PageHeader title={deal.name}>{isLate(deal) && <LateBadge />}</PageHeader>
             <div className="grid grid-cols-[18rem_minmax(0,1fr)] gap-4">
               <Details
+                addedBy={deal.added_by}
                 items={[
                   ["Stage", <StageBadge stage={deal.stage} />],
                   ["Value", <span className="num">{money(deal.value_cents)}</span>],
