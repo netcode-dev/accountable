@@ -98,6 +98,7 @@ An activity requires a type, a description and a time. Value is zero or more. Pr
 - **N4** `npm run seed` resets to the sample data.
 - **N5** `npm test` runs all tests, using its own database, and fails if any test fails or unit test coverage is below 80%.
 - **N6** `npm run check` also checks formatting (Prettier, ruff), lint (ESLint, ruff), a cyclomatic complexity of at most 15 per function, and secrets (gitleaks), before running `npm test`. `npm run check:quick` skips the end-to-end tests.
+- **N7** In Claude Code, `npm run check:quick` runs when a turn ends if a non-Markdown file changed since the last pass, and a failure is sent back to the agent once. The `reviewer` subagent can only run Bash commands that read.
 
 ### 2.8 Light and dark mode
 

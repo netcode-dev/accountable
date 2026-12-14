@@ -28,6 +28,7 @@ Data is kept in `data/accountable.db`. Schema changes are new Alembic revisions:
 - Docs are organized for further changes: `docs/spec.md` describes the whole product, and each change has its own `docs/changes/<branch name>/` folder.
 - Hooks: a lefthook pre-commit hook (`lefthook.yml`) formats staged files, then runs lint, types and gitleaks. Claude Code hooks (`.claude/hooks/`) run `npm run check:quick` when a turn ends if a non-Markdown file changed since the last pass, blocking once on failure, and block edits to `.env` files.
 - CI: `.github/workflows/ci.yml` runs one `check` job on every push: gitleaks first, then `npm run check` with the runner's Chrome, uploading the Playwright report on failure.
+- Subagents (`.claude/agents/`), both on Haiku: `reviewer` reviews a branch against `docs/Review.md` without changing anything, with a hook (`.claude/hooks/readonly-bash.js`) that blocks Bash commands that write; `ui-check` checks the running app in the browser and saves screenshots to `.playwright-mcp/`.
 
 ## Review findings
 

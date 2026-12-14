@@ -8,7 +8,7 @@ import { useNotify } from "../components/Notices";
 import QueryState from "../components/QueryState";
 import { Empty, KindBadge, LateBadge, PageHeader, Panel } from "../components/ui";
 import { isLate } from "../lib/deals";
-import { formatDate, longDay, money, shortDate, todayISO } from "../lib/format";
+import { formatDate, longDay, money, todayISO } from "../lib/format";
 import { stageInfo } from "../lib/stages";
 
 function Figure({ label, value, note }: { label: string; value: string; note: string }) {
@@ -181,7 +181,7 @@ export function DashboardView({ figures }: { figures: Figures }) {
                   <Subject activity={a} organization={Boolean(a.deal_id)} />
                 </div>
                 <span className="num hint text-[11.5px] whitespace-nowrap">
-                  {shortDate(a.occurred_at)}
+                  {formatDate(a.occurred_at)}
                 </span>
               </li>
             ))}
