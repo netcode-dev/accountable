@@ -4,13 +4,15 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 ## Passes
 
+The spec is `docs/spec.md`, a summary with an index, and the area files in `docs/specs/`. Check the change against the summary and every area file it touches.
+
 Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
+- **Matches the spec and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The spec files it affects are updated in the same change.
 - **Follows Standards.md:** the change keeps to the coding standards in `docs/Standards.md`.
-- **Described by spec.md:** flag any code whose behavior `spec.md` doesn't describe.
+- **Described by the spec:** flag any code whose behavior neither `docs/spec.md` nor a file in `docs/specs/` describes.
 
 ## Important
 

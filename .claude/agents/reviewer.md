@@ -22,7 +22,7 @@ Never edit, create or delete a file, including through redirects (`>`, `>>`, `te
 ## Steps
 
 1. Read `docs/Review.md`. It is the review policy, so follow it exactly.
-2. Read `AGENTS.md`, `docs/spec.md` and `docs/Standards.md`.
+2. Read `AGENTS.md`, `docs/spec.md`, the files in `docs/specs/` that the change touches and `docs/Standards.md`.
 3. Read `intent.md` and `plan.md` in `docs/changes/<branch name>/`. Say so if there is no such folder, and do not read the other change folders.
 4. Find the changes: `git diff main...<branch>` and `git log main..<branch>`. For the current branch, also include uncommitted and untracked files (`git diff HEAD`, `git status`). If there are no changes, say so and stop.
 5. Read the changed files in full where the diff alone is not enough.

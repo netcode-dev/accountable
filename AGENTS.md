@@ -4,17 +4,18 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: read this first. It describes the whole product as it stands today
+- `docs/spec.md`: read this first. It summarizes the whole product as it stands today and indexes the area files
+- `docs/specs/`: the detail, one file per area. Read only the ones the current change touches
 - `docs/TECH_STACK.md`: the stack
 - `docs/Standards.md`: the coding standards every change follows
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: one folder per change, holding its `intent.md` and `plan.md`
 
-Read only the folder for the current branch's change. The other folders are history; `spec.md` already includes what they built.
+Read only the folder for the current branch's change. The other folders are history; the spec already includes what they built.
 
 Update `docs/STATUS.md` when you finish a piece of work
 
-Before finishing a build, compare it with every line of `docs/spec.md` that it touches, including the library and look and feel tables. Where the two differ, fix the code, or update the spec and say so
+Before finishing a build, compare it with every line of `docs/spec.md` and the `docs/specs/` files that it touches, including the library and look and feel tables. Where the two differ, fix the code, or update the spec and say so. Keep the spec files that a change affects up to date in the same change, including the summary and index in `docs/spec.md`
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`
 
