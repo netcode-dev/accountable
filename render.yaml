@@ -1,7 +1,7 @@
 # The Render service. Secrets are entered in Render, not written here
 services:
   - type: web
-    name: accountable
+    name: netcode-crm
     runtime: python
     plan: free
     # Use the Supabase project's region; it cannot be changed once the service exists
